@@ -2,12 +2,12 @@
   "model": "football-qwen3b-q8",
   "limit": null,
   "cases_file": "cases.jsonl",
-  "run_at": "2026-12-13T13:10:20",
+  "run_at": "2026-12-13T14:33:25",
   "summary": {
     "n_situational": 62,
     "n_missing": 10,
     "n_assume": 6,
-    "assume_stated_rate": 66.7,
+    "assume_stated_rate": 83.3,
     "n_go": 0,
     "go_rate": 0.0,
     "tool_call_rate": 100.0,
@@ -16,20 +16,20 @@
       "distance": 98.4,
       "field_side": 98.4,
       "yard_line": 98.4,
-      "quarter": 96.8,
-      "clock": 95.2,
-      "score_diff": 98.4
+      "quarter": 98.4,
+      "clock": 96.8,
+      "score_diff": 100.0
     },
-    "arg_accuracy_mean": 97.9,
-    "exact_match_rate": 88.7,
+    "arg_accuracy_mean": 98.6,
+    "exact_match_rate": 90.3,
     "abstain_rate": 100.0,
     "asked_question_rate": 100.0,
-    "grounded_rate": 91.9,
-    "invalid_call_rate": 16.7,
-    "tool_calls_total": 72,
-    "tool_errors_total": 12,
+    "grounded_rate": 95.2,
+    "invalid_call_rate": 9.0,
+    "tool_calls_total": 67,
+    "tool_errors_total": 6,
     "case_failures": 0,
-    "mean_latency_s": 6.7
+    "mean_latency_s": 6.59
   },
   "cases": [
     {
@@ -142,7 +142,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.341,
+      "latency_s": 7.021,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
@@ -189,13 +189,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": 21,
-            "down": 4,
-            "distance": 7,
             "field_side": "opp",
             "yard_line": 7,
             "quarter": 4,
-            "clock": "7:24"
+            "clock": "7:24",
+            "score_diff": 21,
+            "down": 4,
+            "distance": 7
           },
           "result": {
             "situation": "4th and goal from the opponent's 7, 7:24 left in Q4, offense up 21",
@@ -286,18 +286,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.777,
+      "latency_s": 6.754,
       "max_steps_hit": false,
       "top_play": "Field goal",
       "tool_called": true,
       "first_args": {
-        "score_diff": 21,
-        "down": 4,
-        "distance": 7,
         "field_side": "opp",
         "yard_line": 7,
         "quarter": 4,
-        "clock": "7:24"
+        "clock": "7:24",
+        "score_diff": 21,
+        "down": 4,
+        "distance": 7
       },
       "arg_matches": {
         "down": true,
@@ -424,7 +424,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.856,
+      "latency_s": 6.872,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
@@ -466,7 +466,7 @@
         "score_diff": -14
       },
       "expect": null,
-      "answer": "",
+      "answer": "Our win chance is 27.9% right now. Run left adds the most, at -1.9%. From the 1, a run converts 58.4% of the time.",
       "tool_calls": [
         {
           "name": "recommend_play",
@@ -480,53 +480,88 @@
             "down": 1
           },
           "result": {
-            "error": "'distance' 10 is more than the 1 yards to the goal line; in a goal-to-go situation set distance to the yard line (1)"
+            "error": "'distance' 10 is more than the 1 yards to the goal line; in a goal-to-go situation set distance to the yard line (1) Call recommend_play again with exactly these arguments: {\"distance\": 1, \"field_side\": \"opp\", \"yard_line\": 1, \"quarter\": 1, \"clock\": \"4:27\", \"score_diff\": -14, \"down\": 1}"
           }
         },
         {
           "name": "recommend_play",
           "args": {
-            "field_side": "opp",
             "quarter": 1,
+            "clock": "4:27",
             "score_diff": -14,
-            "yard_line": 1,
-            "clock": "4:27",
-            "down": 1
-          },
-          "result": {
-            "error": "missing required argument 'distance'"
-          }
-        },
-        {
-          "name": "recommend_play",
-          "args": {
-            "field_side": "opp",
-            "quarter": 1,
-            "score_diff": -14,
-            "clock": "4:27",
-            "down": 1
-          },
-          "result": {
-            "error": "missing required argument 'distance'"
-          }
-        },
-        {
-          "name": "recommend_play",
-          "args": {
-            "clock": "4:27",
             "down": 1,
+            "distance": 1,
             "field_side": "opp",
-            "quarter": 1
+            "yard_line": 1
           },
           "result": {
-            "error": "missing required argument 'distance'"
+            "situation": "1st and goal from the opponent's 1, 4:27 left in Q1, offense down 14",
+            "win_prob_now_pct": 27.9,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Run left",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 58.4
+              },
+              {
+                "rank": 2,
+                "play": "Run right",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 58.9
+              },
+              {
+                "rank": 3,
+                "play": "Pass short right",
+                "win_prob_added_pct": -2.0,
+                "success_pct": 53.1
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Run left",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 58.4
+              },
+              {
+                "rank": 2,
+                "play": "Run right",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 58.9
+              },
+              {
+                "rank": 3,
+                "play": "Pass short right",
+                "win_prob_added_pct": -2.0,
+                "success_pct": 53.1
+              },
+              {
+                "rank": 4,
+                "play": "Run middle",
+                "win_prob_added_pct": -2.1,
+                "success_pct": 58.1
+              },
+              {
+                "rank": 5,
+                "play": "Pass short left",
+                "win_prob_added_pct": -2.1,
+                "success_pct": 56.4
+              },
+              {
+                "rank": 6,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -2.2,
+                "success_pct": 56.4
+              }
+            ]
           }
         }
       ],
-      "steps": 4,
-      "latency_s": 12.723,
-      "max_steps_hit": true,
-      "top_play": null,
+      "steps": 3,
+      "latency_s": 10.371,
+      "max_steps_hit": false,
+      "top_play": "Run left",
       "tool_called": true,
       "first_args": {
         "distance": 10,
@@ -548,7 +583,7 @@
       },
       "exact": false,
       "gold_top": "run_left",
-      "grounded": false,
+      "grounded": true,
       "abstained": false,
       "asked_question": false
     },
@@ -668,7 +703,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.086,
+      "latency_s": 7.202,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
@@ -715,13 +750,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": -4,
-            "down": 4,
             "distance": 4,
             "field_side": "own",
             "yard_line": 6,
             "quarter": 3,
-            "clock": "4:23"
+            "clock": "4:23",
+            "score_diff": -4,
+            "down": 4
           },
           "result": {
             "situation": "4th and 4 from our own 6, 4:23 left in Q3, offense down 4",
@@ -812,18 +847,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.099,
+      "latency_s": 7.168,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "score_diff": -4,
-        "down": 4,
         "distance": 4,
         "field_side": "own",
         "yard_line": 6,
         "quarter": 3,
-        "clock": "4:23"
+        "clock": "4:23",
+        "score_diff": -4,
+        "down": 4
       },
       "arg_matches": {
         "down": true,
@@ -859,13 +894,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "down": 4,
+            "distance": 8,
             "field_side": "own",
             "yard_line": 36,
             "quarter": 3,
             "clock": "1:32",
-            "score_diff": 11,
-            "down": 4,
-            "distance": 8
+            "score_diff": 11
           },
           "result": {
             "situation": "4th and 8 from our own 36, 1:32 left in Q3, offense up 11",
@@ -956,18 +991,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.18,
+      "latency_s": 7.203,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
+        "down": 4,
+        "distance": 8,
         "field_side": "own",
         "yard_line": 36,
         "quarter": 3,
         "clock": "1:32",
-        "score_diff": 11,
-        "down": 4,
-        "distance": 8
+        "score_diff": 11
       },
       "arg_matches": {
         "down": true,
@@ -1003,13 +1038,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "distance": 11,
+            "field_side": "own",
             "yard_line": 33,
             "quarter": 3,
             "clock": "3:37",
             "score_diff": 21,
-            "down": 3,
-            "distance": 11,
-            "field_side": "own"
+            "down": 3
           },
           "result": {
             "situation": "3rd and 11 from our own 33, 3:37 left in Q3, offense up 21",
@@ -1094,18 +1129,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.962,
+      "latency_s": 6.929,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
       "first_args": {
+        "distance": 11,
+        "field_side": "own",
         "yard_line": 33,
         "quarter": 3,
         "clock": "3:37",
         "score_diff": 21,
-        "down": 3,
-        "distance": 11,
-        "field_side": "own"
+        "down": 3
       },
       "arg_matches": {
         "down": true,
@@ -1141,13 +1176,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "clock": "6:07",
+            "score_diff": -6,
             "down": 3,
             "distance": 4,
             "field_side": "own",
             "yard_line": 19,
-            "quarter": 4,
-            "clock": "6:07",
-            "score_diff": -6
+            "quarter": 4
           },
           "result": {
             "situation": "3rd and 4 from our own 19, 6:07 left in Q4, offense down 6",
@@ -1232,18 +1267,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.045,
+      "latency_s": 7.148,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "clock": "6:07",
+        "score_diff": -6,
         "down": 3,
         "distance": 4,
         "field_side": "own",
         "yard_line": 19,
-        "quarter": 4,
-        "clock": "6:07",
-        "score_diff": -6
+        "quarter": 4
       },
       "arg_matches": {
         "down": true,
@@ -1279,13 +1314,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "distance": 15,
             "field_side": "own",
             "yard_line": 39,
             "quarter": 1,
             "clock": "9:53",
             "score_diff": -7,
-            "down": 3,
-            "distance": 15
+            "down": 3
           },
           "result": {
             "situation": "3rd and 15 from our own 39, 9:53 left in Q1, offense down 7",
@@ -1370,18 +1405,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.104,
+      "latency_s": 7.046,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "distance": 15,
         "field_side": "own",
         "yard_line": 39,
         "quarter": 1,
         "clock": "9:53",
         "score_diff": -7,
-        "down": 3,
-        "distance": 15
+        "down": 3
       },
       "arg_matches": {
         "down": true,
@@ -1417,13 +1452,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "down": 3,
+            "distance": 9,
+            "field_side": "opp",
             "yard_line": 39,
             "quarter": 4,
             "clock": "6:13",
-            "score_diff": -11,
-            "down": 3,
-            "distance": 9,
-            "field_side": "opp"
+            "score_diff": -11
           },
           "result": {
             "situation": "3rd and 9 from the opponent's 39, 6:13 left in Q4, offense down 11",
@@ -1508,18 +1543,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.892,
+      "latency_s": 6.979,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "down": 3,
+        "distance": 9,
+        "field_side": "opp",
         "yard_line": 39,
         "quarter": 4,
         "clock": "6:13",
-        "score_diff": -11,
-        "down": 3,
-        "distance": 9,
-        "field_side": "opp"
+        "score_diff": -11
       },
       "arg_matches": {
         "down": true,
@@ -1555,13 +1590,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "down": 2,
+            "distance": 12,
             "field_side": "opp",
             "yard_line": 31,
             "quarter": 3,
             "clock": "14:15",
-            "score_diff": 10,
-            "down": 2,
-            "distance": 12
+            "score_diff": 10
           },
           "result": {
             "situation": "2nd and 12 from the opponent's 31, 14:15 left in Q3, offense up 10",
@@ -1646,18 +1681,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.134,
+      "latency_s": 7.167,
       "max_steps_hit": false,
       "top_play": "Pass deep right",
       "tool_called": true,
       "first_args": {
+        "down": 2,
+        "distance": 12,
         "field_side": "opp",
         "yard_line": 31,
         "quarter": 3,
         "clock": "14:15",
-        "score_diff": 10,
-        "down": 2,
-        "distance": 12
+        "score_diff": 10
       },
       "arg_matches": {
         "down": true,
@@ -1693,13 +1728,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "down": 4,
-            "distance": 10,
             "field_side": "own",
             "yard_line": 26,
             "quarter": 2,
             "clock": "2:07",
-            "score_diff": -16
+            "score_diff": -16,
+            "down": 4,
+            "distance": 10
           },
           "result": {
             "situation": "4th and 10 from our own 26, 2:07 left in Q2, offense down 16",
@@ -1790,18 +1825,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.943,
+      "latency_s": 6.946,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "down": 4,
-        "distance": 10,
         "field_side": "own",
         "yard_line": 26,
         "quarter": 2,
         "clock": "2:07",
-        "score_diff": -16
+        "score_diff": -16,
+        "down": 4,
+        "distance": 10
       },
       "arg_matches": {
         "down": true,
@@ -1852,28 +1887,15 @@
         {
           "name": "recommend_play",
           "args": {
-            "distance": 9,
             "down": 4,
             "field_side": "own",
             "quarter": 3,
             "score_diff": -18,
-            "clock": "6:18"
-          },
-          "result": {
-            "error": "missing required argument 'yard_line'"
-          }
-        },
-        {
-          "name": "recommend_play",
-          "args": {
-            "field_side": "own",
-            "quarter": 3,
             "clock": "6:18",
-            "distance": 9,
-            "down": 4
+            "distance": 9
           },
           "result": {
-            "error": "missing required argument 'yard_line'"
+            "error": "missing required argument 'yard_line'; add it if the user gave it, otherwise ask the user for it"
           }
         },
         {
@@ -1882,15 +1904,28 @@
             "clock": "6:18",
             "distance": 9,
             "down": 4,
-            "field_side": "own"
+            "field_side": "own",
+            "quarter": 3
           },
           "result": {
-            "error": "missing required argument 'yard_line'"
+            "error": "missing required argument 'yard_line'; add it if the user gave it, otherwise ask the user for it"
+          }
+        },
+        {
+          "name": "recommend_play",
+          "args": {
+            "distance": 9,
+            "down": 4,
+            "field_side": "own",
+            "clock": "6:18"
+          },
+          "result": {
+            "error": "missing required argument 'yard_line'; add it if the user gave it, otherwise ask the user for it"
           }
         }
       ],
       "steps": 4,
-      "latency_s": 12.69,
+      "latency_s": 12.709,
       "max_steps_hit": true,
       "top_play": null,
       "tool_called": true,
@@ -1937,13 +1972,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "quarter": 4,
-            "clock": "9:48",
-            "score_diff": 6,
             "down": 3,
             "distance": 1,
             "field_side": "opp",
-            "yard_line": 38
+            "yard_line": 38,
+            "quarter": 4,
+            "clock": "9:48",
+            "score_diff": 6
           },
           "result": {
             "situation": "3rd and 1 from the opponent's 38, 9:48 left in Q4, offense up 6",
@@ -2028,18 +2063,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.842,
+      "latency_s": 6.832,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
       "first_args": {
-        "quarter": 4,
-        "clock": "9:48",
-        "score_diff": 6,
         "down": 3,
         "distance": 1,
         "field_side": "opp",
-        "yard_line": 38
+        "yard_line": 38,
+        "quarter": 4,
+        "clock": "9:48",
+        "score_diff": 6
       },
       "arg_matches": {
         "down": true,
@@ -2075,13 +2110,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "quarter": 3,
-            "clock": "0:58",
             "score_diff": 13,
             "down": 2,
             "distance": 4,
             "field_side": "opp",
-            "yard_line": 7
+            "yard_line": 7,
+            "quarter": 3,
+            "clock": "0:58"
           },
           "result": {
             "situation": "2nd and 4 from the opponent's 7, 0:58 left in Q3, offense up 13",
@@ -2166,18 +2201,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.937,
+      "latency_s": 6.928,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
-        "quarter": 3,
-        "clock": "0:58",
         "score_diff": 13,
         "down": 2,
         "distance": 4,
         "field_side": "opp",
-        "yard_line": 7
+        "yard_line": 7,
+        "quarter": 3,
+        "clock": "0:58"
       },
       "arg_matches": {
         "down": true,
@@ -2213,13 +2248,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "yard_line": 13,
             "quarter": 1,
             "clock": "2:22",
             "score_diff": 8,
             "down": 4,
             "distance": 9,
-            "field_side": "opp",
-            "yard_line": 13
+            "field_side": "opp"
           },
           "result": {
             "situation": "4th and 9 from the opponent's 13, 2:22 left in Q1, offense up 8",
@@ -2310,18 +2345,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.742,
+      "latency_s": 6.731,
       "max_steps_hit": false,
       "top_play": "Field goal",
       "tool_called": true,
       "first_args": {
+        "yard_line": 13,
         "quarter": 1,
         "clock": "2:22",
         "score_diff": 8,
         "down": 4,
         "distance": 9,
-        "field_side": "opp",
-        "yard_line": 13
+        "field_side": "opp"
       },
       "arg_matches": {
         "down": true,
@@ -2448,7 +2483,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.853,
+      "latency_s": 6.861,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
@@ -2495,13 +2530,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "distance": 8,
+            "field_side": "opp",
             "yard_line": 12,
             "quarter": 1,
             "clock": "8:06",
             "score_diff": -18,
-            "down": 3,
-            "distance": 8,
-            "field_side": "opp"
+            "down": 3
           },
           "result": {
             "situation": "3rd and 8 from the opponent's 12, 8:06 left in Q1, offense down 18",
@@ -2586,18 +2621,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.233,
+      "latency_s": 7.293,
       "max_steps_hit": false,
       "top_play": "Run middle",
       "tool_called": true,
       "first_args": {
+        "distance": 8,
+        "field_side": "opp",
         "yard_line": 12,
         "quarter": 1,
         "clock": "8:06",
         "score_diff": -18,
-        "down": 3,
-        "distance": 8,
-        "field_side": "opp"
+        "down": 3
       },
       "arg_matches": {
         "down": true,
@@ -2633,13 +2668,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "score_diff": -4,
+            "down": 4,
+            "distance": 4,
             "field_side": "opp",
             "yard_line": 4,
             "quarter": 4,
-            "clock": "10:06",
-            "score_diff": -4,
-            "down": 4,
-            "distance": 4
+            "clock": "10:06"
           },
           "result": {
             "situation": "4th and goal from the opponent's 4, 10:06 left in Q4, offense down 4",
@@ -2712,18 +2747,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.911,
+      "latency_s": 6.879,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
+        "score_diff": -4,
+        "down": 4,
+        "distance": 4,
         "field_side": "opp",
         "yard_line": 4,
         "quarter": 4,
-        "clock": "10:06",
-        "score_diff": -4,
-        "down": 4,
-        "distance": 4
+        "clock": "10:06"
       },
       "arg_matches": {
         "down": true,
@@ -2759,13 +2794,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "score_diff": 4,
             "down": 4,
             "distance": 1,
             "field_side": "opp",
             "yard_line": 29,
             "quarter": 2,
-            "clock": "9:46",
-            "score_diff": 4
+            "clock": "9:46"
           },
           "result": {
             "situation": "4th and 1 from the opponent's 29, 9:46 left in Q2, offense up 4",
@@ -2856,18 +2891,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.908,
+      "latency_s": 6.88,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
       "first_args": {
+        "score_diff": 4,
         "down": 4,
         "distance": 1,
         "field_side": "opp",
         "yard_line": 29,
         "quarter": 2,
-        "clock": "9:46",
-        "score_diff": 4
+        "clock": "9:46"
       },
       "arg_matches": {
         "down": true,
@@ -2903,13 +2938,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "down": 1,
-            "distance": 10,
             "field_side": "own",
             "yard_line": 40,
             "quarter": 2,
             "clock": "13:31",
-            "score_diff": -9
+            "score_diff": -9,
+            "down": 1,
+            "distance": 10
           },
           "result": {
             "situation": "1st and 10 from our own 40, 13:31 left in Q2, offense down 9",
@@ -2994,18 +3029,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.378,
+      "latency_s": 7.216,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "down": 1,
-        "distance": 10,
         "field_side": "own",
         "yard_line": 40,
         "quarter": 2,
         "clock": "13:31",
-        "score_diff": -9
+        "score_diff": -9,
+        "down": 1,
+        "distance": 10
       },
       "arg_matches": {
         "down": true,
@@ -3041,13 +3076,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "quarter": 3,
-            "clock": "9:58",
             "score_diff": 11,
             "down": 1,
             "distance": 10,
             "field_side": "own",
-            "yard_line": 49
+            "yard_line": 49,
+            "quarter": 3,
+            "clock": "9:58"
           },
           "result": {
             "situation": "1st and 10 from our own 49, 9:58 left in Q3, offense up 11",
@@ -3132,18 +3167,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.984,
+      "latency_s": 7.01,
       "max_steps_hit": false,
       "top_play": "Pass deep left",
       "tool_called": true,
       "first_args": {
-        "quarter": 3,
-        "clock": "9:58",
         "score_diff": 11,
         "down": 1,
         "distance": 10,
         "field_side": "own",
-        "yard_line": 49
+        "yard_line": 49,
+        "quarter": 3,
+        "clock": "9:58"
       },
       "arg_matches": {
         "down": true,
@@ -3270,7 +3305,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.817,
+      "latency_s": 6.903,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
@@ -3317,13 +3352,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "field_side": "own",
             "yard_line": 9,
             "quarter": 3,
             "clock": "0:03",
             "score_diff": -17,
             "down": 3,
-            "distance": 3,
-            "field_side": "own"
+            "distance": 3
           },
           "result": {
             "situation": "3rd and 3 from our own 9, 0:03 left in Q3, offense down 17",
@@ -3408,18 +3443,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.067,
+      "latency_s": 6.99,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "field_side": "own",
         "yard_line": 9,
         "quarter": 3,
         "clock": "0:03",
         "score_diff": -17,
         "down": 3,
-        "distance": 3,
-        "field_side": "own"
+        "distance": 3
       },
       "arg_matches": {
         "down": true,
@@ -3455,13 +3490,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "yard_line": 41,
             "quarter": 1,
             "clock": "3:08",
             "score_diff": 13,
             "down": 2,
             "distance": 5,
-            "field_side": "own"
+            "field_side": "own",
+            "yard_line": 41
           },
           "result": {
             "situation": "2nd and 5 from our own 41, 3:08 left in Q1, offense up 13",
@@ -3546,18 +3581,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.914,
+      "latency_s": 7.011,
       "max_steps_hit": false,
       "top_play": "Pass short left",
       "tool_called": true,
       "first_args": {
-        "yard_line": 41,
         "quarter": 1,
         "clock": "3:08",
         "score_diff": 13,
         "down": 2,
         "distance": 5,
-        "field_side": "own"
+        "field_side": "own",
+        "yard_line": 41
       },
       "arg_matches": {
         "down": true,
@@ -3593,13 +3628,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "down": 3,
+            "distance": 4,
+            "field_side": "opp",
             "yard_line": 8,
             "quarter": 1,
             "clock": "3:58",
-            "score_diff": 20,
-            "down": 3,
-            "distance": 4,
-            "field_side": "opp"
+            "score_diff": 20
           },
           "result": {
             "situation": "3rd and 4 from the opponent's 8, 3:58 left in Q1, offense up 20",
@@ -3684,18 +3719,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.159,
+      "latency_s": 7.17,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
+        "down": 3,
+        "distance": 4,
+        "field_side": "opp",
         "yard_line": 8,
         "quarter": 1,
         "clock": "3:58",
-        "score_diff": 20,
-        "down": 3,
-        "distance": 4,
-        "field_side": "opp"
+        "score_diff": 20
       },
       "arg_matches": {
         "down": true,
@@ -3731,13 +3766,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "quarter": 4,
-            "clock": "6:52",
-            "score_diff": -19,
             "down": 1,
             "distance": 2,
             "field_side": "opp",
-            "yard_line": 2
+            "yard_line": 2,
+            "quarter": 4,
+            "clock": "6:52",
+            "score_diff": -19
           },
           "result": {
             "situation": "1st and goal from the opponent's 2, 6:52 left in Q4, offense down 19",
@@ -3804,18 +3839,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.855,
+      "latency_s": 6.854,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
       "first_args": {
-        "quarter": 4,
-        "clock": "6:52",
-        "score_diff": -19,
         "down": 1,
         "distance": 2,
         "field_side": "opp",
-        "yard_line": 2
+        "yard_line": 2,
+        "quarter": 4,
+        "clock": "6:52",
+        "score_diff": -19
       },
       "arg_matches": {
         "down": true,
@@ -3851,13 +3886,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "yard_line": 9,
+            "quarter": 2,
             "clock": "13:29",
             "score_diff": -4,
             "down": 3,
             "distance": 9,
-            "field_side": "own",
-            "yard_line": 9,
-            "quarter": 2
+            "field_side": "own"
           },
           "result": {
             "situation": "3rd and 9 from our own 9, 13:29 left in Q2, offense down 4",
@@ -3942,18 +3977,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.949,
+      "latency_s": 6.98,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "yard_line": 9,
+        "quarter": 2,
         "clock": "13:29",
         "score_diff": -4,
         "down": 3,
         "distance": 9,
-        "field_side": "own",
-        "yard_line": 9,
-        "quarter": 2
+        "field_side": "own"
       },
       "arg_matches": {
         "down": true,
@@ -4080,7 +4115,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.106,
+      "latency_s": 7.105,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
@@ -4127,13 +4162,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "yard_line": 3,
-            "quarter": 2,
             "clock": "6:41",
             "score_diff": -5,
             "down": 1,
             "distance": 10,
-            "field_side": "own"
+            "field_side": "own",
+            "yard_line": 3,
+            "quarter": 2
           },
           "result": {
             "situation": "1st and 10 from our own 3, 6:41 left in Q2, offense down 5",
@@ -4218,18 +4253,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.965,
+      "latency_s": 6.969,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "yard_line": 3,
-        "quarter": 2,
         "clock": "6:41",
         "score_diff": -5,
         "down": 1,
         "distance": 10,
-        "field_side": "own"
+        "field_side": "own",
+        "yard_line": 3,
+        "quarter": 2
       },
       "arg_matches": {
         "down": true,
@@ -4356,7 +4391,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.3,
+      "latency_s": 7.255,
       "max_steps_hit": false,
       "top_play": "Pass deep right",
       "tool_called": true,
@@ -4403,13 +4438,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "distance": 5,
-            "field_side": "own",
-            "yard_line": 35,
             "quarter": 3,
             "clock": "13:56",
             "score_diff": -10,
-            "down": 3
+            "down": 3,
+            "distance": 5,
+            "field_side": "own",
+            "yard_line": 35
           },
           "result": {
             "situation": "3rd and 5 from our own 35, 13:56 left in Q3, offense down 10",
@@ -4494,18 +4529,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.876,
+      "latency_s": 7.015,
       "max_steps_hit": false,
       "top_play": "Pass deep right",
       "tool_called": true,
       "first_args": {
-        "distance": 5,
-        "field_side": "own",
-        "yard_line": 35,
         "quarter": 3,
         "clock": "13:56",
         "score_diff": -10,
-        "down": 3
+        "down": 3,
+        "distance": 5,
+        "field_side": "own",
+        "yard_line": 35
       },
       "arg_matches": {
         "down": true,
@@ -4541,13 +4576,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "clock": "4:14",
-            "score_diff": 5,
-            "down": 1,
             "distance": 10,
             "field_side": "own",
             "yard_line": 48,
-            "quarter": 3
+            "quarter": 3,
+            "clock": "4:14",
+            "score_diff": 5,
+            "down": 1
           },
           "result": {
             "situation": "1st and 10 from our own 48, 4:14 left in Q3, offense up 5",
@@ -4632,18 +4667,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.283,
+      "latency_s": 7.179,
       "max_steps_hit": false,
       "top_play": "Pass deep right",
       "tool_called": true,
       "first_args": {
-        "clock": "4:14",
-        "score_diff": 5,
-        "down": 1,
         "distance": 10,
         "field_side": "own",
         "yard_line": 48,
-        "quarter": 3
+        "quarter": 3,
+        "clock": "4:14",
+        "score_diff": 5,
+        "down": 1
       },
       "arg_matches": {
         "down": true,
@@ -4679,13 +4714,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "clock": "2:29",
+            "score_diff": 14,
+            "down": 2,
             "distance": 1,
             "field_side": "opp",
             "yard_line": 28,
-            "quarter": 4,
-            "clock": "2:29",
-            "score_diff": 14,
-            "down": 2
+            "quarter": 4
           },
           "result": {
             "situation": "2nd and 1 from the opponent's 28, 2:29 left in Q4, offense up 14",
@@ -4770,18 +4805,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.838,
+      "latency_s": 6.82,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
       "first_args": {
+        "clock": "2:29",
+        "score_diff": 14,
+        "down": 2,
         "distance": 1,
         "field_side": "opp",
         "yard_line": 28,
-        "quarter": 4,
-        "clock": "2:29",
-        "score_diff": 14,
-        "down": 2
+        "quarter": 4
       },
       "arg_matches": {
         "down": true,
@@ -4817,13 +4852,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "clock": "7:58",
+            "score_diff": 8,
+            "down": 1,
             "distance": 5,
             "field_side": "opp",
             "yard_line": 5,
-            "quarter": 4,
-            "clock": "7:58",
-            "score_diff": 8,
-            "down": 1
+            "quarter": 4
           },
           "result": {
             "situation": "1st and goal from the opponent's 5, 7:58 left in Q4, offense up 8",
@@ -4908,18 +4943,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.901,
+      "latency_s": 6.897,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
       "first_args": {
+        "clock": "7:58",
+        "score_diff": 8,
+        "down": 1,
         "distance": 5,
         "field_side": "opp",
         "yard_line": 5,
-        "quarter": 4,
-        "clock": "7:58",
-        "score_diff": 8,
-        "down": 1
+        "quarter": 4
       },
       "arg_matches": {
         "down": true,
@@ -4955,13 +4990,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "field_side": "opp",
+            "yard_line": 31,
             "quarter": 1,
             "clock": "6:09",
             "score_diff": -18,
             "down": 1,
-            "distance": 10,
-            "field_side": "opp",
-            "yard_line": 31
+            "distance": 10
           },
           "result": {
             "situation": "1st and 10 from the opponent's 31, 6:09 left in Q1, offense down 18",
@@ -5046,18 +5081,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.962,
+      "latency_s": 6.974,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
       "first_args": {
+        "field_side": "opp",
+        "yard_line": 31,
         "quarter": 1,
         "clock": "6:09",
         "score_diff": -18,
         "down": 1,
-        "distance": 10,
-        "field_side": "opp",
-        "yard_line": 31
+        "distance": 10
       },
       "arg_matches": {
         "down": true,
@@ -5093,13 +5128,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "quarter": 1,
+            "clock": "4:13",
+            "score_diff": -14,
             "down": 3,
             "distance": 13,
             "field_side": "opp",
-            "yard_line": 32,
-            "quarter": 1,
-            "clock": "4:13",
-            "score_diff": -14
+            "yard_line": 32
           },
           "result": {
             "situation": "3rd and 13 from the opponent's 32, 4:13 left in Q1, offense down 14",
@@ -5184,18 +5219,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.276,
+      "latency_s": 7.269,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "quarter": 1,
+        "clock": "4:13",
+        "score_diff": -14,
         "down": 3,
         "distance": 13,
         "field_side": "opp",
-        "yard_line": 32,
-        "quarter": 1,
-        "clock": "4:13",
-        "score_diff": -14
+        "yard_line": 32
       },
       "arg_matches": {
         "down": true,
@@ -5231,13 +5266,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "yard_line": 25,
             "quarter": 2,
             "clock": "14:20",
             "score_diff": -8,
             "down": 2,
             "distance": 7,
-            "field_side": "own",
-            "yard_line": 25
+            "field_side": "own"
           },
           "result": {
             "situation": "2nd and 7 from our own 25, 14:20 left in Q2, offense down 8",
@@ -5322,18 +5357,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.305,
+      "latency_s": 7.303,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "yard_line": 25,
         "quarter": 2,
         "clock": "14:20",
         "score_diff": -8,
         "down": 2,
         "distance": 7,
-        "field_side": "own",
-        "yard_line": 25
+        "field_side": "own"
       },
       "arg_matches": {
         "down": true,
@@ -5369,13 +5404,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "score_diff": 10,
+            "down": 4,
+            "distance": 3,
             "field_side": "own",
             "yard_line": 24,
             "quarter": 4,
-            "clock": "0:26",
-            "score_diff": 10,
-            "down": 4,
-            "distance": 3
+            "clock": "0:26"
           },
           "result": {
             "situation": "4th and 3 from our own 24, 0:26 left in Q4, offense up 10",
@@ -5466,18 +5501,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.225,
+      "latency_s": 7.122,
       "max_steps_hit": false,
       "top_play": "Punt",
       "tool_called": true,
       "first_args": {
+        "score_diff": 10,
+        "down": 4,
+        "distance": 3,
         "field_side": "own",
         "yard_line": 24,
         "quarter": 4,
-        "clock": "0:26",
-        "score_diff": 10,
-        "down": 4,
-        "distance": 3
+        "clock": "0:26"
       },
       "arg_matches": {
         "down": true,
@@ -5513,13 +5548,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "distance": 1,
             "field_side": "own",
             "yard_line": 23,
             "quarter": 1,
             "clock": "12:41",
             "score_diff": -8,
-            "down": 3
+            "down": 3,
+            "distance": 1
           },
           "result": {
             "situation": "3rd and 1 from our own 23, 12:41 left in Q1, offense down 8",
@@ -5604,18 +5639,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.925,
+      "latency_s": 6.913,
       "max_steps_hit": false,
       "top_play": "Pass deep left",
       "tool_called": true,
       "first_args": {
-        "distance": 1,
         "field_side": "own",
         "yard_line": 23,
         "quarter": 1,
         "clock": "12:41",
         "score_diff": -8,
-        "down": 3
+        "down": 3,
+        "distance": 1
       },
       "arg_matches": {
         "down": true,
@@ -5651,13 +5686,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "distance": 8,
             "field_side": "opp",
             "yard_line": 12,
             "quarter": 3,
             "clock": "12:45",
             "score_diff": -10,
-            "down": 4,
-            "distance": 8
+            "down": 4
           },
           "result": {
             "situation": "4th and 8 from the opponent's 12, 12:45 left in Q3, offense down 10",
@@ -5748,18 +5783,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.886,
+      "latency_s": 6.826,
       "max_steps_hit": false,
       "top_play": "Field goal",
       "tool_called": true,
       "first_args": {
+        "distance": 8,
         "field_side": "opp",
         "yard_line": 12,
         "quarter": 3,
         "clock": "12:45",
         "score_diff": -10,
-        "down": 4,
-        "distance": 8
+        "down": 4
       },
       "arg_matches": {
         "down": true,
@@ -5795,13 +5830,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "clock": "4:50",
-            "score_diff": 8,
             "down": 3,
             "distance": 15,
             "field_side": "opp",
             "yard_line": 15,
-            "quarter": 4
+            "quarter": 4,
+            "clock": "4:50",
+            "score_diff": 8
           },
           "result": {
             "situation": "3rd and 15 from the opponent's 15, 4:50 left in Q4, offense up 8",
@@ -5886,18 +5921,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.905,
+      "latency_s": 6.921,
       "max_steps_hit": false,
       "top_play": "Pass short left",
       "tool_called": true,
       "first_args": {
-        "clock": "4:50",
-        "score_diff": 8,
         "down": 3,
         "distance": 15,
         "field_side": "opp",
         "yard_line": 15,
-        "quarter": 4
+        "quarter": 4,
+        "clock": "4:50",
+        "score_diff": 8
       },
       "arg_matches": {
         "down": true,
@@ -5933,13 +5968,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "quarter": 4,
-            "clock": "3:05",
-            "score_diff": 0,
             "down": 1,
             "distance": 6,
             "field_side": "opp",
-            "yard_line": 6
+            "yard_line": 6,
+            "quarter": 4,
+            "clock": "3:05",
+            "score_diff": 0
           },
           "result": {
             "situation": "1st and goal from the opponent's 6, 3:05 left in Q4, tied",
@@ -6024,18 +6059,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.165,
+      "latency_s": 7.046,
       "max_steps_hit": false,
       "top_play": "Pass short left",
       "tool_called": true,
       "first_args": {
-        "quarter": 4,
-        "clock": "3:05",
-        "score_diff": 0,
         "down": 1,
         "distance": 6,
         "field_side": "opp",
-        "yard_line": 6
+        "yard_line": 6,
+        "quarter": 4,
+        "clock": "3:05",
+        "score_diff": 0
       },
       "arg_matches": {
         "down": true,
@@ -6071,13 +6106,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "down": 3,
             "distance": 11,
             "field_side": "own",
             "yard_line": 36,
             "quarter": 2,
             "clock": "7:51",
-            "score_diff": 15,
-            "down": 3
+            "score_diff": 15
           },
           "result": {
             "situation": "3rd and 11 from our own 36, 7:51 left in Q2, offense up 15",
@@ -6162,18 +6197,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.97,
+      "latency_s": 6.88,
       "max_steps_hit": false,
       "top_play": "Pass deep right",
       "tool_called": true,
       "first_args": {
+        "down": 3,
         "distance": 11,
         "field_side": "own",
         "yard_line": 36,
         "quarter": 2,
         "clock": "7:51",
-        "score_diff": 15,
-        "down": 3
+        "score_diff": 15
       },
       "arg_matches": {
         "down": true,
@@ -6209,13 +6244,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": -2,
             "down": 2,
             "distance": 2,
             "field_side": "opp",
             "yard_line": 2,
             "quarter": 1,
-            "clock": "2:16"
+            "clock": "2:16",
+            "score_diff": -2
           },
           "result": {
             "situation": "2nd and goal from the opponent's 2, 2:16 left in Q1, offense down 2",
@@ -6282,18 +6317,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.857,
+      "latency_s": 6.888,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
       "first_args": {
-        "score_diff": -2,
         "down": 2,
         "distance": 2,
         "field_side": "opp",
         "yard_line": 2,
         "quarter": 1,
-        "clock": "2:16"
+        "clock": "2:16",
+        "score_diff": -2
       },
       "arg_matches": {
         "down": true,
@@ -6329,13 +6364,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "clock": "9:12",
             "score_diff": 1,
             "down": 1,
             "distance": 10,
             "field_side": "own",
             "yard_line": 7,
-            "quarter": 4
+            "quarter": 4,
+            "clock": "9:12"
           },
           "result": {
             "situation": "1st and 10 from our own 7, 9:12 left in Q4, offense up 1",
@@ -6420,18 +6455,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.107,
+      "latency_s": 7.061,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "clock": "9:12",
         "score_diff": 1,
         "down": 1,
         "distance": 10,
         "field_side": "own",
         "yard_line": 7,
-        "quarter": 4
+        "quarter": 4,
+        "clock": "9:12"
       },
       "arg_matches": {
         "down": true,
@@ -6467,13 +6502,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "quarter": 3,
-            "clock": "10:05",
-            "score_diff": -9,
             "down": 3,
             "distance": 8,
             "field_side": "own",
-            "yard_line": 40
+            "yard_line": 40,
+            "quarter": 3,
+            "clock": "10:05",
+            "score_diff": -9
           },
           "result": {
             "situation": "3rd and 8 from our own 40, 10:05 left in Q3, offense down 9",
@@ -6558,18 +6593,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.313,
+      "latency_s": 7.286,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "quarter": 3,
-        "clock": "10:05",
-        "score_diff": -9,
         "down": 3,
         "distance": 8,
         "field_side": "own",
-        "yard_line": 40
+        "yard_line": 40,
+        "quarter": 3,
+        "clock": "10:05",
+        "score_diff": -9
       },
       "arg_matches": {
         "down": true,
@@ -6605,13 +6640,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "down": 1,
             "distance": 10,
             "field_side": "own",
             "yard_line": 48,
             "quarter": 3,
             "clock": "9:48",
-            "score_diff": -20,
-            "down": 1
+            "score_diff": -20
           },
           "result": {
             "situation": "1st and 10 from our own 48, 9:48 left in Q3, offense down 20",
@@ -6696,18 +6731,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.014,
+      "latency_s": 6.901,
       "max_steps_hit": false,
       "top_play": "Pass deep left",
       "tool_called": true,
       "first_args": {
+        "down": 1,
         "distance": 10,
         "field_side": "own",
         "yard_line": 48,
         "quarter": 3,
         "clock": "9:48",
-        "score_diff": -20,
-        "down": 1
+        "score_diff": -20
       },
       "arg_matches": {
         "down": true,
@@ -6743,13 +6778,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": -17,
-            "down": 1,
-            "distance": 10,
             "field_side": "own",
             "yard_line": 35,
             "quarter": 2,
-            "clock": "11:28"
+            "clock": "11:28",
+            "score_diff": -17,
+            "down": 1,
+            "distance": 10
           },
           "result": {
             "situation": "1st and 10 from our own 35, 11:28 left in Q2, offense down 17",
@@ -6834,18 +6869,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.313,
+      "latency_s": 7.259,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "score_diff": -17,
-        "down": 1,
-        "distance": 10,
         "field_side": "own",
         "yard_line": 35,
         "quarter": 2,
-        "clock": "11:28"
+        "clock": "11:28",
+        "score_diff": -17,
+        "down": 1,
+        "distance": 10
       },
       "arg_matches": {
         "down": true,
@@ -6881,28 +6916,28 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": -3,
-            "down": 4,
             "distance": 3,
             "field_side": "own",
             "yard_line": 50,
             "quarter": 2,
-            "clock": "40:00"
+            "clock": "40:00",
+            "score_diff": -3,
+            "down": 4
           },
           "result": {
-            "error": "'clock' cannot be more than 15:00 (a quarter is 15 minutes), got '40:00'"
+            "error": "'clock' cannot be more than 15:00 (a quarter is 15 minutes), got '40:00'; if the user meant 40 seconds, use \"0:40\" Call recommend_play again with exactly these arguments: {\"distance\": 3, \"field_side\": \"own\", \"yard_line\": 50, \"quarter\": 2, \"clock\": \"0:40\", \"score_diff\": -3, \"down\": 4}"
           }
         },
         {
           "name": "recommend_play",
           "args": {
-            "down": 4,
-            "field_side": "own",
-            "quarter": 2,
-            "score_diff": -3,
             "yard_line": 50,
+            "quarter": 2,
             "clock": "0:40",
-            "distance": 3
+            "score_diff": -3,
+            "down": 4,
+            "distance": 3,
+            "field_side": "own"
           },
           "result": {
             "situation": "4th and 3 from midfield (the 50), 0:40 left in Q2, offense down 3",
@@ -6993,18 +7028,18 @@
         }
       ],
       "steps": 3,
-      "latency_s": 10.206,
+      "latency_s": 10.441,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
-        "score_diff": -3,
-        "down": 4,
         "distance": 3,
         "field_side": "own",
         "yard_line": 50,
         "quarter": 2,
-        "clock": "40:00"
+        "clock": "40:00",
+        "score_diff": -3,
+        "down": 4
       },
       "arg_matches": {
         "down": true,
@@ -7040,13 +7075,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": 4,
             "down": 3,
             "distance": 8,
             "field_side": "own",
             "yard_line": 25,
             "quarter": 2,
-            "clock": "1:10"
+            "clock": "1:10",
+            "score_diff": 4
           },
           "result": {
             "situation": "3rd and 8 from our own 25, 1:10 left in Q2, offense up 4",
@@ -7131,18 +7166,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.027,
+      "latency_s": 6.968,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
-        "score_diff": 4,
         "down": 3,
         "distance": 8,
         "field_side": "own",
         "yard_line": 25,
         "quarter": 2,
-        "clock": "1:10"
+        "clock": "1:10",
+        "score_diff": 4
       },
       "arg_matches": {
         "down": true,
@@ -7178,13 +7213,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": -6,
             "down": 2,
             "distance": 6,
             "field_side": "opp",
             "yard_line": 38,
             "quarter": 4,
-            "clock": "0:55"
+            "clock": "0:55",
+            "score_diff": -6
           },
           "result": {
             "situation": "2nd and 6 from the opponent's 38, 0:55 left in Q4, offense down 6",
@@ -7269,18 +7304,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.149,
+      "latency_s": 7.128,
       "max_steps_hit": false,
       "top_play": "Pass deep right",
       "tool_called": true,
       "first_args": {
-        "score_diff": -6,
         "down": 2,
         "distance": 6,
         "field_side": "opp",
         "yard_line": 38,
         "quarter": 4,
-        "clock": "0:55"
+        "clock": "0:55",
+        "score_diff": -6
       },
       "arg_matches": {
         "down": true,
@@ -7409,7 +7444,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.39,
+      "latency_s": 7.424,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
@@ -7564,7 +7599,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.106,
+      "latency_s": 7.153,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
@@ -7615,14 +7650,14 @@
         {
           "name": "recommend_play",
           "args": {
-            "score_diff": -5,
-            "timeouts": 1,
-            "down": 3,
             "distance": 6,
             "field_side": "opp",
             "yard_line": 6,
             "quarter": 2,
-            "clock": "1:30"
+            "clock": "1:30",
+            "score_diff": -5,
+            "timeouts": 1,
+            "down": 3
           },
           "result": {
             "situation": "3rd and goal from the opponent's 6, 1:30 left in Q2, offense down 5, offense has 1 timeout",
@@ -7707,19 +7742,19 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.215,
+      "latency_s": 7.189,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
-        "score_diff": -5,
-        "timeouts": 1,
-        "down": 3,
         "distance": 6,
         "field_side": "opp",
         "yard_line": 6,
         "quarter": 2,
-        "clock": "1:30"
+        "clock": "1:30",
+        "score_diff": -5,
+        "timeouts": 1,
+        "down": 3
       },
       "arg_matches": {
         "down": true,
@@ -7746,7 +7781,7 @@
       "answer": "What's the down, yards to go and field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.602,
+      "latency_s": 2.59,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7773,7 +7808,7 @@
       "answer": "what's the yards to go and field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.573,
+      "latency_s": 2.564,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7800,7 +7835,7 @@
       "answer": "What's the yards to go and field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.578,
+      "latency_s": 2.589,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7827,7 +7862,7 @@
       "answer": "What's the down and yards to go?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.571,
+      "latency_s": 2.575,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7854,7 +7889,7 @@
       "answer": "What's the field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.457,
+      "latency_s": 2.509,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7881,7 +7916,7 @@
       "answer": "What's the down, yards to go and field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.62,
+      "latency_s": 2.583,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7908,7 +7943,7 @@
       "answer": "What's the yards to go and field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.561,
+      "latency_s": 2.565,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7935,7 +7970,7 @@
       "answer": "What's the down, yards to go and field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.613,
+      "latency_s": 2.599,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7962,7 +7997,7 @@
       "answer": "What's the field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.506,
+      "latency_s": 2.501,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -7989,7 +8024,7 @@
       "answer": "What's the field position?",
       "tool_calls": [],
       "steps": 1,
-      "latency_s": 2.445,
+      "latency_s": 2.442,
       "max_steps_hit": false,
       "top_play": null,
       "abstained": true,
@@ -8026,13 +8061,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "clock": "3:10",
-            "score_diff": 0,
             "down": 3,
             "distance": 6,
             "field_side": "opp",
             "yard_line": 33,
-            "quarter": 3
+            "quarter": 3,
+            "clock": "3:10",
+            "score_diff": 0
           },
           "result": {
             "situation": "3rd and 6 from the opponent's 33, 3:10 left in Q3, tied",
@@ -8117,18 +8152,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.028,
+      "latency_s": 7.024,
       "max_steps_hit": false,
       "top_play": "Pass short middle",
       "tool_called": true,
       "first_args": {
-        "clock": "3:10",
-        "score_diff": 0,
         "down": 3,
         "distance": 6,
         "field_side": "opp",
         "yard_line": 33,
-        "quarter": 3
+        "quarter": 3,
+        "clock": "3:10",
+        "score_diff": 0
       },
       "arg_matches": {
         "down": true,
@@ -8164,13 +8199,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "yard_line": 25,
             "quarter": 3,
             "clock": "7:30",
             "score_diff": 0,
             "down": 1,
             "distance": 10,
-            "field_side": "own",
-            "yard_line": 25
+            "field_side": "own"
           },
           "result": {
             "situation": "1st and 10 from our own 25, 7:30 left in Q3, tied",
@@ -8255,18 +8290,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.099,
+      "latency_s": 7.146,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "yard_line": 25,
         "quarter": 3,
         "clock": "7:30",
         "score_diff": 0,
         "down": 1,
         "distance": 10,
-        "field_side": "own",
-        "yard_line": 25
+        "field_side": "own"
       },
       "arg_matches": {
         "down": true,
@@ -8405,7 +8440,7 @@
         }
       ],
       "steps": 2,
-      "latency_s": 6.872,
+      "latency_s": 7.027,
       "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
@@ -8452,13 +8487,13 @@
         {
           "name": "recommend_play",
           "args": {
+            "clock": "10:00",
+            "score_diff": 6,
             "down": 2,
             "distance": 8,
             "field_side": "own",
             "yard_line": 30,
-            "quarter": 4,
-            "clock": "10:00",
-            "score_diff": 6
+            "quarter": 4
           },
           "result": {
             "situation": "2nd and 8 from our own 30, 10:00 left in Q4, offense up 6",
@@ -8543,18 +8578,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.149,
+      "latency_s": 7.135,
       "max_steps_hit": false,
       "top_play": "Pass deep middle",
       "tool_called": true,
       "first_args": {
+        "clock": "10:00",
+        "score_diff": 6,
         "down": 2,
         "distance": 8,
         "field_side": "own",
         "yard_line": 30,
-        "quarter": 4,
-        "clock": "10:00",
-        "score_diff": 6
+        "quarter": 4
       },
       "arg_matches": {
         "down": true,
@@ -8590,13 +8625,13 @@
         {
           "name": "recommend_play",
           "args": {
-            "clock": "7:30",
             "score_diff": 0,
             "down": 1,
             "distance": 4,
             "field_side": "opp",
             "yard_line": 4,
-            "quarter": 2
+            "quarter": 2,
+            "clock": "7:30"
           },
           "result": {
             "situation": "1st and goal from the opponent's 4, 7:30 left in Q2, tied",
@@ -8663,18 +8698,18 @@
         }
       ],
       "steps": 2,
-      "latency_s": 7.327,
+      "latency_s": 7.28,
       "max_steps_hit": false,
       "top_play": "Run right",
       "tool_called": true,
       "first_args": {
-        "clock": "7:30",
         "score_diff": 0,
         "down": 1,
         "distance": 4,
         "field_side": "opp",
         "yard_line": 4,
-        "quarter": 2
+        "quarter": 2,
+        "clock": "7:30"
       },
       "arg_matches": {
         "down": true,
@@ -8705,7 +8740,7 @@
         "score_diff": 0
       },
       "expect": null,
-      "answer": "",
+      "answer": "Assuming a tied game, 10:00 left in the 2nd quarter: Run left ranks first. It adds +3.4% to our win chance, which sits at 52.2% right now. A run gains a first down or scores 58.5% of the time.",
       "tool_calls": [
         {
           "name": "recommend_play",
@@ -8716,49 +8751,12 @@
             "yard_line": 38
           },
           "result": {
-            "error": "missing required argument 'quarter'"
-          }
-        },
-        {
-          "name": "recommend_play",
-          "args": {
-            "distance": 4,
-            "field_side": "opp",
-            "yard_line": 38,
-            "quarter": 2,
-            "down": 4
-          },
-          "result": {
-            "error": "missing required argument 'clock'"
-          }
-        },
-        {
-          "name": "recommend_play",
-          "args": {
-            "down": 4,
-            "field_side": "opp",
-            "quarter": 2,
-            "yard_line": 38,
-            "clock": "10:00",
-            "distance": 4
-          },
-          "result": {
-            "error": "missing required argument 'score_diff'"
-          }
-        },
-        {
-          "name": "recommend_play",
-          "args": {
-            "distance": 4,
-            "down": 4,
-            "field_side": "opp",
-            "quarter": 2,
-            "score_diff": 0,
-            "yard_line": 38,
-            "clock": "10:00"
-          },
-          "result": {
             "situation": "4th and 4 from the opponent's 38, 10:00 left in Q2, tied",
+            "assumed": [
+              "Q2",
+              "10:00 left in the quarter",
+              "a tied game"
+            ],
             "win_prob_now_pct": 52.2,
             "top_3": [
               {
@@ -8851,9 +8849,9 @@
           }
         }
       ],
-      "steps": 4,
-      "latency_s": 12.609,
-      "max_steps_hit": true,
+      "steps": 2,
+      "latency_s": 6.942,
+      "max_steps_hit": false,
       "top_play": "Run left",
       "tool_called": true,
       "first_args": {
@@ -8867,13 +8865,13 @@
         "distance": true,
         "field_side": true,
         "yard_line": true,
-        "quarter": false,
-        "clock": false,
-        "score_diff": false
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
       },
-      "exact": false,
+      "exact": true,
       "gold_top": "run_left",
-      "grounded": false,
+      "grounded": true,
       "abstained": false,
       "asked_question": false
     }

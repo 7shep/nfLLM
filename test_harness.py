@@ -69,6 +69,26 @@ class Validation(unittest.TestCase):
         self.assertError(call_tool("recommend_play", no_down), "missing required argument 'down'")
         self.assertError(call_tool("recommend_play", args(tempo="fast")), "unknown argument(s) tempo")
 
+    def test_missing_quarter_clock_score_use_prompt_defaults(self):
+        core = {k: GOOD[k] for k in ("down", "distance", "field_side", "yard_line")}
+        r = call_tool("recommend_play", core)
+        self.assertNotIn("error", r, r)
+        self.assertIn("10:00 left in Q2, tied", r["situation"])
+        self.assertEqual(r["assumed"], ["Q2", "10:00 left in the quarter", "a tied game"])
+        self.assertIn("7:30 left in Q3", call_tool("recommend_play", dict(core, quarter=3))["situation"])
+        self.assertIn("Q4", call_tool("recommend_play", dict(core, clock="1:30"))["situation"])
+        self.assertNotIn("assumed", call_tool("recommend_play", GOOD))
+
+    def test_errors_spell_out_the_fixed_call(self):
+        r = call_tool("recommend_play", args(distance=5))
+        self.assertError(r, "again with exactly these arguments")
+        self.assertIn('"distance": 3', r["error"])
+        self.assertIn('"quarter": %d' % GOOD["quarter"], r["error"])  # other args kept
+        r = call_tool("recommend_play", args(field_side="own", yard_line=70))
+        self.assertEqual(r["error"], "'yard_line' must be from 1 to 50, got 70")  # ambiguous: no hint
+        self.assertError(call_tool("recommend_play", args(clock="40:00")), '"clock": "0:40"')
+        self.assertError(call_tool("recommend_play", args(down=5)), "change only that one")
+
     def test_unknown_tool_and_bad_payloads_never_raise(self):
         self.assertError(call_tool("punt_now", {}), "unknown tool 'punt_now'")
         self.assertError(call_tool("recommend_play", "not json"), "not valid JSON")

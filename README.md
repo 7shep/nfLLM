@@ -145,29 +145,48 @@ Main set (`evals/cases.jsonl`, 72 cases: 62 tool-scored incl. 6 assume, 10 missi
 | Metric | fine-tune Q8_0 | fine-tune f16 | fine-tune Q4_K_M | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
 |---|---|---|---|---|---|---|
 | tool_call_rate | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
-| arg accuracy, mean of 7 args | 97.9% | 98.2% | 95.6% | 96.1% | 94.0% | 97.2% |
-| exact match, all 7 args | 88.7% | **90.3%** | 77.4% | 75.8% | 67.7% | 80.6% |
+| arg accuracy, mean of 7 args | 98.6% | 98.2% | 95.6% | 96.1% | 94.0% | 97.2% |
+| exact match, all 7 args | **90.3%** | **90.3%** | 77.4% | 75.8% | 67.7% | 80.6% |
 | abstain_rate, missing-info | 100.0% | **100.0%** | 100.0% | 30.0% | 40.0% | 50.0% |
-| assume_stated | 66.7% | 66.7% | 16.7% | 16.7% | 83.3% | 100.0% |
-| grounded_rate | 91.9% | 93.5% | 83.9% | 85.5% | 77.4% | 91.9% |
-| invalid_call_rate | 16.7% | 11.6% | 39.8% | 11.0% | 19.2% | 11.1% |
-| mean latency | 6.7 s | 8.6 s | 6.5 s | 6.5 s | 8.7 s | 8.8 s |
+| assume_stated | 83.3% | 66.7% | 16.7% | 16.7% | 83.3% | 100.0% |
+| grounded_rate | 95.2% | 93.5% | 83.9% | 85.5% | 77.4% | 91.9% |
+| invalid_call_rate | 9.0% | 11.6% | 39.8% | 11.0% | 19.2% | 11.1% |
+| mean latency | 6.6 s | 8.6 s | 6.5 s | 6.5 s | 8.7 s | 8.8 s |
 
 Real-question set (`evals/real_cases.jsonl`, 24 cases: 21 tool-scored incl. 7 assume, 3 missing-info):
 
 | Metric | fine-tune Q8_0 | fine-tune f16 | fine-tune Q4_K_M | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
 |---|---|---|---|---|---|---|
 | tool_call_rate | 100.0% | 100.0% | 95.2% | 100.0% | 100.0% | 100.0% |
-| arg accuracy, mean of 7 args | 96.6% | 95.2% | 83.0% | 85.0% | 84.4% | 96.6% |
-| exact match, all 7 args | **81.0%** | 71.4% | 33.3% | 38.1% | 42.9% | 76.2% |
+| arg accuracy, mean of 7 args | 98.6% | 95.2% | 83.0% | 85.0% | 84.4% | 96.6% |
+| exact match, all 7 args | **85.7%** | 71.4% | 33.3% | 38.1% | 42.9% | 76.2% |
 | abstain_rate, missing-info | 33.3% | 33.3% | 33.3% | 0.0% | 0.0% | 33.3% |
-| assume_stated | 85.7% | 85.7% | 28.6% | 14.3% | 85.7% | 100.0% |
+| assume_stated | 100.0% | 85.7% | 28.6% | 14.3% | 85.7% | 100.0% |
 | go_rate, expect go | 100.0% | 100.0% | 91.7% | 91.7% | 100.0% | 100.0% |
-| grounded_rate | 95.2% | 90.5% | 57.1% | 42.9% | 57.1% | 81.0% |
+| grounded_rate | 100.0% | 90.5% | 57.1% | 42.9% | 57.1% | 81.0% |
 | invalid_call_rate | 18.5% | 18.5% | 64.4% | 63.4% | 40.7% | 8.7% |
 | mean latency | 7.2 s | 9.3 s | 7.9 s | 8.0 s | 9.2 s | 8.6 s |
 
 The main set has no go-for-it cases, so go_rate applies only to the real set.
+
+The Q8_0 column is after the tool change below; the other columns were run before it, so the
+Q8_0 lead is partly the tool, not the model.
+
+**Tool change: defaults and fix hints.** `recommend_play` now fills in what the user left out
+instead of rejecting the call: a tied score, 7:30 left if only the quarter is given (10:00
+otherwise), and Q4 if only the clock is given (Q2 otherwise). The result lists these under
+`assumed` so the answer can say so. Errors now spell out the corrected call where the fix is
+certain (goal-to-go distance, "40:00" meaning 40 seconds) and otherwise say to change only the
+bad argument. For Q8_0 this cut invalid calls on the main set from 16.7% to 9.0% (12 to 6 tool
+errors) and raised assume_stated from 67% to 83%. The real set stayed at 18.5%.
+The scorer now applies the same defaults before comparing first-call arguments, so an omitted
+field counts as correct only when the default matches the expected value. Before-and-after
+exact match (88.7% to 90.3% main, 81.0% to 85.7% real) is therefore not a pure model comparison.
+
+Still failing: a yard line over 50 ("own 70", "own 57"). Hints there made the model guess the
+wrong side or loop, so that error stays plain. The model then drops arguments on retry and
+returns an empty answer, and on the real set it now loops on "own 57" where it used to ask
+(asked-question rate 66.7% to 33.3%). That needs retraining, not wording.
 
 What the fine-tune changed (v1):
 
@@ -180,8 +199,8 @@ What the fine-tune changed (v1):
   survives the same quantization (Ollama's `qwen2.5:3b` is Q4_K_M), so a LoRA fine-tune
   needs a gentler export. **Q8_0 keeps nearly all of the f16 result** at half the size and
   the base 3B's latency, so it is the one to serve.
-- **Still weak:** assume_stated (67% main, 86% real) and abstaining on real missing-info
-  questions (1 of 3).
+- **Still weak:** abstaining on real missing-info questions (1 of 3) and recovering from a
+  rejected yard line over 50.
 
 Earlier 60-case baselines (before assume cases and the `num_ctx` pin) are in git history.
 

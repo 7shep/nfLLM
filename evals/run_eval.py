@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 
 import fb  # noqa: E402
 import harness  # noqa: E402
-from tools import to_yardline_100  # noqa: E402
+from tools import apply_defaults, to_yardline_100  # noqa: E402
 
 CASES = os.path.join(HERE, "cases.jsonl")
 SIT_KINDS = ("situational", "assume")  # scored on the tool call; "assume" also checks the "Assuming" line
@@ -119,7 +119,8 @@ def score_situational(out, case):
             args = {}
     if not isinstance(args, dict):
         args = {}
-    matches = arg_matches(args, gold) if first else {k: False for k in ARG_KEYS}
+    # Judge the situation the tool actually ran: an omitted quarter/clock/score gets the tool's default.
+    matches = arg_matches(apply_defaults(args)[0], gold) if first else {k: False for k in ARG_KEYS}
     top = gold_top_action(gold)
     return {
         "tool_called": first is not None,

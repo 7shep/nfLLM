@@ -38,6 +38,7 @@ SITUATION_PROPS = {
     "opp_timeouts": {"type": "integer", "description": "Defense timeouts left, 0 to 3. Default 3."},
 }
 REQUIRED = ["down", "distance", "field_side", "yard_line", "quarter", "clock", "score_diff"]
+CORE = ["down", "distance", "field_side", "yard_line"]  # the rest fall back to apply_defaults()
 
 
 def _tool(name, description):
@@ -67,7 +68,30 @@ TOOLS = [
 
 
 class ArgError(ValueError):
-    pass
+    """fix: argument values that would make the call valid, when the right fix is clear."""
+    def __init__(self, msg, fix=None):
+        super().__init__(msg)
+        self.fix = fix
+
+
+def apply_defaults(args):
+    """Fill a missing quarter, clock or score_diff the way the system prompt says to assume them.
+
+    The schema still lists them as required (the fine-tune was trained on it), but a call that
+    leaves them out now runs on the assumed values instead of failing. Returns (args, assumed).
+    """
+    a = dict(args)
+    assumed = []
+    if "quarter" not in args:
+        a["quarter"] = 4 if "clock" in args else 2
+        assumed.append("quarter")
+    if "clock" not in args:
+        a["clock"] = "7:30" if "quarter" in args else "10:00"
+        assumed.append("clock")
+    if "score_diff" not in args:
+        a["score_diff"] = 0
+        assumed.append("score_diff")
+    return a, assumed
 
 
 def to_yardline_100(field_side, yard_line):
@@ -91,6 +115,10 @@ def _clock_secs(v):
         raise ArgError(f"'clock' must be M:SS time left in the quarter, like \"0:45\" or \"10:00\", got {v!r}")
     secs = int(m.group(1)) * 60 + int(m.group(2))
     if secs > 900:
+        mins = int(m.group(1))
+        if m.group(2) == "00" and mins < 60:  # "40 seconds" written as "40:00"
+            raise ArgError(f"'clock' cannot be more than 15:00 (a quarter is 15 minutes), got {v!r}; "
+                           f"if the user meant {mins} seconds, use \"0:{mins:02d}\"", {"clock": f"0:{mins:02d}"})
         raise ArgError(f"'clock' cannot be more than 15:00 (a quarter is 15 minutes), got {v!r}")
     return secs
 
@@ -101,27 +129,32 @@ def _validate(args, allowed):
     extra = sorted(set(args) - set(allowed))
     if extra:
         raise ArgError(f"unknown argument(s) {', '.join(extra)}; allowed: {', '.join(allowed)}")
-    for name in REQUIRED:
+    for name in CORE:
         if name not in args:
-            raise ArgError(f"missing required argument '{name}'")
+            raise ArgError(f"missing required argument '{name}'; add it if the user gave it, "
+                           f"otherwise ask the user for it")
+    args, assumed = apply_defaults(args)
     s = {}
     s["down"] = _int("down", args["down"], 1, 4)
     s["field_side"] = args["field_side"]
     if s["field_side"] not in ("own", "opp"):
         raise ArgError(f"'field_side' must be \"own\" or \"opp\", got {s['field_side']!r}")
-    s["yard_line"] = _int("yard_line", args["yard_line"], 1, 50)
+    yl = args["yard_line"]
+    s["yard_line"] = _int("yard_line", yl, 1, 50)
     s["yardline_100"] = to_yardline_100(s["field_side"], s["yard_line"])
     s["distance"] = _int("distance", args["distance"], 1, 99)
     if s["distance"] > s["yardline_100"]:
         raise ArgError(
             f"'distance' {s['distance']} is more than the {s['yardline_100']} yards to the goal line; "
-            f"in a goal-to-go situation set distance to the yard line ({s['yard_line']})")
+            f"in a goal-to-go situation set distance to the yard line ({s['yard_line']})",
+            {"distance": s["yardline_100"]})
     s["quarter"] = _int("quarter", args["quarter"], 1, 5)
     s["clock"] = args["clock"]
     _clock_secs(s["clock"])
     s["score_diff"] = _int("score_diff", args["score_diff"], -99, 99)
     s["timeouts"] = _int("timeouts", args.get("timeouts", 3), 0, 3)
     s["opp_timeouts"] = _int("opp_timeouts", args.get("opp_timeouts", 3), 0, 3)
+    s["assumed"] = assumed
     return s
 
 
@@ -156,6 +189,13 @@ def describe(s):
     return f"{dd} from {spot}, {s['clock']} left in {qtr}, {score}" + "".join(f", {t}" for t in tos)
 
 
+def _assumed(s):
+    """Plain words for each value the tool assumed, so the answer can say "Assuming ..."."""
+    words = {"quarter": f"Q{s['quarter']}", "clock": f"{s['clock']} left in the quarter",
+             "score_diff": "a tied game"}
+    return {"assumed": [words[k] for k in s["assumed"]]} if s["assumed"] else {}
+
+
 def _recommend(s):
     state = _state(s)
     base = fb.wp(state)
@@ -169,6 +209,7 @@ def _recommend(s):
         })
     return {
         "situation": describe(s),
+        **_assumed(s),
         "win_prob_now_pct": round(base * 100, 1),
         "top_3": ranking[:3],
         "ranking": ranking,
@@ -176,7 +217,7 @@ def _recommend(s):
 
 
 def _win_probability(s):
-    return {"situation": describe(s), "win_prob_pct": round(fb.wp(_state(s)) * 100, 1)}
+    return {"situation": describe(s), **_assumed(s), "win_prob_pct": round(fb.wp(_state(s)) * 100, 1)}
 
 
 IMPLS = {"recommend_play": _recommend, "win_probability": _win_probability}
@@ -194,6 +235,13 @@ def call_tool(name, args):
                 return {"error": "arguments must be a JSON object, but the text given was not valid JSON"}
         return IMPLS[name](_validate(args, SITUATION_PROPS))
     except ArgError as e:
-        return {"error": str(e)}
+        # Small models tend to drop the bad argument on retry instead of fixing it; spell out the call.
+        if e.fix and isinstance(args, dict):
+            return {"error": f"{e} Call {name} again with exactly these arguments: "
+                             f"{json.dumps({**args, **e.fix})}"}
+        msg = str(e)  # yard_line over 50 is left bare: hints there made the model guess or loop (evals)
+        if isinstance(args, dict) and not msg.startswith(("missing", "unknown", "'yard_line'")):
+            msg += ". Keep every other argument the same and change only that one."
+        return {"error": msg}
     except Exception as e:  # never let a tool crash the agent loop
         return {"error": f"tool failed internally ({type(e).__name__}: {e})"}
