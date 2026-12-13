@@ -140,7 +140,7 @@ def fit(df):
     rep40 = int(round(big.mean()))  # representative yards for the "40+" class
     X = outcome_features(rp)
     outcome_model = HistGradientBoostingClassifier(
-        max_iter=100, random_state=0, categorical_features=[True, False, False, False],
+        max_iter=100, random_state=0, categorical_features=[True, False, False, False, False],
     ).fit(X, outcome_label(rp))
 
     # Field goals: P(make) by kick distance (yardline_100 + 17).
@@ -169,6 +169,7 @@ def outcome_features(df):
         "yardline_100": df.yardline_100.astype(float),
         "ydstogo": df.ydstogo.astype(float),
         "two_min": (df.half_seconds_remaining <= 120).astype(float),
+        "fourth": (df.down == 4).astype(float),
     })
 
 
@@ -263,6 +264,9 @@ def legal(action, state):
     if action == "field_goal" and yl > 45:
         return False
     if action == "punt" and yl <= 35:
+        return False
+    # nflverse "deep" means >= 15 air yards; the back of the end zone is yardline_100 + 10 away, so none fit inside the 5.
+    if action.startswith("pass_deep") and yl < 5:
         return False
     return True
 
@@ -410,9 +414,10 @@ def recommend(state):
     plans = []
     rp = [a for a in legal_actions if a in ACTION_CODE]
     if rp:
-        X = pd.DataFrame([{"action": ACTION_CODE[a], "yardline_100": state["yardline_100"],
-                           "ydstogo": state["ydstogo"], "two_min": int(state["half_seconds_remaining"] <= 120)}
-                          for a in rp])
+        X = outcome_features(pd.DataFrame({
+            "action": rp, "yardline_100": state["yardline_100"], "ydstogo": state["ydstogo"],
+            "half_seconds_remaining": state["half_seconds_remaining"], "down": state["down"],
+        }))
         probs = m["outcome"].predict_proba(X)
         classes = m["outcome_classes"]
         for row, a in enumerate(rp):

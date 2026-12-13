@@ -54,6 +54,10 @@ class RecommendScenarios(unittest.TestCase):
         p = fb.wp(fb.make_state(1, 10, 75, "0:30", 4, -7))
         self.assertLess(p, 0.1, p)
 
+    def test_i_4th_and_goal_from_3_has_no_deep_pass(self):
+        recs = self.ranked(4, 3, 3, "0:45", 4, -4)
+        self.assertFalse([r for r in recs if r["action"].startswith("pass_deep")], recs)
+
 
 @unittest.skipUnless(HAVE_MODELS, SKIP_MSG)
 class RecommendShape(unittest.TestCase):
@@ -70,7 +74,11 @@ class RecommendShape(unittest.TestCase):
 
 
 class NextStates(unittest.TestCase):
-    """Transition logic only; needs no trained models."""
+    """Transition and legality logic only; needs no trained models."""
+
+    def test_j_no_deep_pass_inside_the_5(self):
+        self.assertTrue(fb.legal("pass_deep_left", fb.make_state(2, 5, 5, "10:00", 2, 0)))
+        self.assertFalse(fb.legal("pass_deep_left", fb.make_state(2, 4, 4, "10:00", 2, 0)))
 
     def test_h_gain_at_least_to_go_gives_first_down(self):
         s = fb.make_state(2, 10, 50, "10:00", 2, 0)
