@@ -27,8 +27,8 @@ SEED = 1729  # evals use 20261212, so the two sets never share a random stream
 VAL_FRACTION = 0.05
 GOAL_SHARE = 0.30  # of situational chats; the spec asks for >= 25%
 KIND_WEIGHTS = [
-    ("situational", 0.55), ("winprob", 0.08), ("missing", 0.15),
-    ("clarify", 0.07), ("error_recovery", 0.10), ("multi_question", 0.05),
+    ("situational", 0.50), ("assume", 0.12), ("missing", 0.12), ("clarify", 0.06),
+    ("error_recovery", 0.10), ("winprob", 0.05), ("multi_question", 0.05),
 ]
 KINDS = [k for k, _ in KIND_WEIGHTS]
 ERROR_SUBTYPES = ["own_yard_line", "clock_swap", "goal_distance"]
@@ -92,6 +92,12 @@ TIMEOUT_SHARE = 0.15  # of situational and winprob chats; the rest omit the time
 NUM_WORD = {1: "one", 2: "two", 3: "three"}
 MISSING_NAMES = {"down": "down", "distance": "yards to go", "field": "field position",
                  "score": "score", "time": "quarter and time left"}
+DDF = ("down", "distance", "field")  # the facts a question may ask for
+# Score/clock/quarter left out of an assume chat. The defaults are applied to the tool args.
+ASSUME_OMIT_CHOICES = [
+    ("score",), ("score", "clock"), ("score", "quarter"), ("score", "clock", "quarter"),
+    ("clock",), ("quarter",), ("clock", "quarter"),
+]
 
 
 def _cap(t):
@@ -299,7 +305,7 @@ def missing_text(rng, s, missing):
 
 
 def missing_question(missing):
-    names = [MISSING_NAMES[m] for m in MISSING_NAMES if m in missing]
+    names = [MISSING_NAMES[m] for m in DDF if m in missing]
     if names == ["yards to go"]:
         return "How many yards to go?"
     if len(names) == 1:
@@ -459,6 +465,59 @@ def make_missing(rng, s, missing):
     return _chat(_user(missing_text(rng, s, missing)), _say(missing_question(missing)))
 
 
+def apply_defaults(s, omit):
+    """Fill the omitted score/clock/quarter with the defaults the assistant assumes."""
+    s = dict(s)
+    if "score" in omit:
+        s["score_diff"] = 0
+    if "clock" in omit:
+        s["clock"] = "10:00" if "quarter" in omit else "7:30"
+    if "quarter" in omit:
+        s["quarter"] = 2 if "clock" in omit else 4
+    return s
+
+
+def assume_text(rng, s, omit, goal):
+    """User text with the omitted score/clock/quarter left out. Down, distance and field are always given."""
+    head = goal_head(rng, s) if goal else plain_head(rng, s)
+    avoid = "down" in head
+    parts = [_cap(head)]
+    if "score" not in omit:
+        parts.append(score_phrase(rng, s, avoid))
+    clk = None if "clock" in omit else clock_phrase(rng, s)
+    qtr = None if "quarter" in omit else quarter_phrase(rng, s)
+    time = " ".join(p for p in (clk, qtr) if p)
+    if time:
+        parts.append(time)
+    return _finish(rng, s, ", ".join(parts) + ". " + rng.choice(SIT_ASKS))
+
+
+def assume_prefix(s, omit):
+    """'Assuming a tied game, 10:00 left in the 2nd quarter: ' names each assumed value in plain words."""
+    parts = []
+    if "score" in omit:
+        parts.append("a tied game")
+    q = s["quarter"]
+    qword = "overtime" if q == 5 else f"the {ORD[q]} quarter"
+    if "clock" in omit:
+        parts.append(f"{s['clock']} left in {qword}")
+    elif "quarter" in omit:
+        parts.append(qword)
+    return "Assuming " + ", ".join(parts) + ": "
+
+
+def make_assume(rng, s, omit, goal):
+    text = assume_text(rng, s, omit, goal)
+    prefix = assume_prefix(s, omit)
+    if rng.random() < 0.15:
+        res = _ok_result(WP, s)
+        answer = rng.choice(WP_ANS_TEMPLATES).format(p=f"{res['win_prob_pct']:.1f}")
+        return _chat(_user(text), _call(WP, s), _tool(WP, s), _say(prefix + answer))
+    res = _ok_result(REC, s)
+    return _chat(_user(text), _call(REC, s), _tool(REC, s),
+                 _say(prefix + final_answer(rng, res, s["yard_line"] if goal else None)))
+
+
 def make_clarify(rng, s, missing, goal):
     res = _ok_result(REC, s)
     return _chat(
@@ -512,11 +571,26 @@ def kind_counts(n):
     return counts
 
 
+def _gold_keys():
+    return {json.dumps(c["gold"], sort_keys=True) for c in eval_cases() if c.get("gold")}
+
+
 def _draw(make):
     """Redraw until the args are not an eval gold dict."""
-    gold = {json.dumps(c["gold"], sort_keys=True) for c in eval_cases() if c.get("gold")}
+    gold = _gold_keys()
     while True:
         s = make()
+        if json.dumps(s, sort_keys=True) not in gold:
+            return s
+
+
+def _goal_assume(rng, combos, omit):
+    """Goal-to-go assume situation. With score, clock and quarter all defaulted, the (down, yard line)
+    pair alone fixes the args, so redraw the pair (not just the rng) to dodge an eval gold dict."""
+    gold = _gold_keys()
+    while True:
+        down, yl = combos[rng.randrange(len(combos))]
+        s = apply_defaults(goal_situation(rng, down, yl), omit)
         if json.dumps(s, sort_keys=True) not in gold:
             return s
 
@@ -537,6 +611,7 @@ def build(n=2000, seed=SEED):
     items, goal_i, sit_i, err_i = [], 0, 0, 0
     for kind in KINDS:
         for _ in range(counts[kind]):
+            extra = {}
             if kind == "situational":
                 goal = goal_flags[sit_i]
                 sit_i += 1
@@ -555,12 +630,22 @@ def build(n=2000, seed=SEED):
                 else:
                     s = _draw(lambda: random_situation(rng))
                 msgs = make_winprob(rng, with_timeouts(rng, s))
+            elif kind == "assume":
+                omit = rng.choice(ASSUME_OMIT_CHOICES)
+                goal = rng.random() < 0.3
+                if goal:
+                    s = _goal_assume(rng, combos, omit)
+                else:
+                    s = _draw(lambda: apply_defaults(random_situation(rng), omit))
+                msgs = make_assume(rng, with_timeouts(rng, s), omit, goal)
+                extra = {"omitted": list(omit)}
             elif kind == "missing":
                 s = _draw(lambda: random_situation(rng))
                 missing = _pick_missing(rng)
                 msgs = make_missing(rng, s, missing)
+                extra = {"omitted": list(missing)}
             elif kind == "clarify":
-                missing = _pick_missing(rng)
+                missing = _pick_missing(rng, allow_time=False)
                 # goal-to-go only when the missing fact is the distance, so user turn 1 has no "goal"
                 goal = missing == ("distance",) and rng.random() < 0.4
                 if goal:
@@ -569,10 +654,12 @@ def build(n=2000, seed=SEED):
                 else:
                     s = _draw(lambda: random_situation(rng))
                 msgs = make_clarify(rng, s, missing, goal)
+                extra = {"omitted": list(missing)}
             elif kind == "error_recovery":
                 subtype = subtypes[err_i % len(subtypes)]
                 err_i += 1
                 msgs = _error_chat(rng, subtype, combos)
+                extra = {}
             else:  # multi_question
                 pair = []
                 for _k in range(2):
@@ -585,8 +672,9 @@ def build(n=2000, seed=SEED):
                 if pair[0][0] == pair[1][0]:
                     pair[1] = (_draw(lambda: random_situation(rng)), False)
                 msgs = make_multi(rng, pair[0][0], pair[0][1], pair[1][0], pair[1][1])
+                extra = {}
             items.append({"id": f"{kind}-{len(items):05d}", "kind": kind,
-                          "messages": msgs, "tools": TOOLS})
+                          "messages": msgs, "tools": TOOLS, **extra})
 
     order = list(range(len(items)))
     rng.shuffle(order)
@@ -595,8 +683,11 @@ def build(n=2000, seed=SEED):
     return shuffled[n_val:], shuffled[:n_val]
 
 
-def _pick_missing(rng):
-    chosen = set(rng.sample(list(MISSING_NAMES), rng.choice([1, 1, 2, 2, 3])))
+def _pick_missing(rng, allow_time=True):
+    """Facts left out of a missing or clarify chat: at least one of down, distance, field."""
+    chosen = {m for m in DDF if rng.random() < 0.4} or {rng.choice(DDF)}
+    if allow_time:
+        chosen |= {m for m in ("score", "time") if rng.random() < 0.3}
     return tuple(m for m in MISSING_NAMES if m in chosen)
 
 

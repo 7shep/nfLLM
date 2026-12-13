@@ -64,3 +64,9 @@
 {"id": "miss-08", "kind": "missing", "template": null, "text": "give me the best play right now", "gold": null}
 {"id": "miss-09", "kind": "missing", "template": null, "text": "1st and 10, what's the play?", "gold": null}
 {"id": "miss-10", "kind": "missing", "template": null, "text": "we're tied, 3rd and 7. what's the call?", "gold": null}
+{"id": "assume-01", "kind": "assume", "template": "assume-score", "text": "3rd and 6 at the opponent's 33, 3:10 left in the 3rd quarter. What do we run?", "gold": {"down": 3, "distance": 6, "field_side": "opp", "yard_line": 33, "quarter": 3, "clock": "3:10", "score_diff": 0}}
+{"id": "assume-02", "kind": "assume", "template": "assume-clock", "text": "1st and 10 at our own 25, tied, 3rd quarter. What's the play?", "gold": {"down": 1, "distance": 10, "field_side": "own", "yard_line": 25, "quarter": 3, "clock": "7:30", "score_diff": 0}}
+{"id": "assume-03", "kind": "assume", "template": "assume-quarter", "text": "4th and 2 at their 40, down 4, 1:30 left. Best play?", "gold": {"down": 4, "distance": 2, "field_side": "opp", "yard_line": 40, "quarter": 4, "clock": "1:30", "score_diff": -4}}
+{"id": "assume-04", "kind": "assume", "template": "assume-neither", "text": "2nd and 8 at our own 30, up 6. Your call?", "gold": {"down": 2, "distance": 8, "field_side": "own", "yard_line": 30, "quarter": 2, "clock": "10:00", "score_diff": 6}}
+{"id": "assume-05", "kind": "assume", "template": "assume-both", "text": "1st and goal from their 4. What do we run?", "gold": {"down": 1, "distance": 4, "field_side": "opp", "yard_line": 4, "quarter": 2, "clock": "10:00", "score_diff": 0}}
+{"id": "assume-06", "kind": "assume", "template": "assume-4th", "text": "4th and 4 at their 38. Go for it or kick?", "gold": {"down": 4, "distance": 4, "field_side": "opp", "yard_line": 38, "quarter": 2, "clock": "10:00", "score_diff": 0}}

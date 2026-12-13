@@ -135,11 +135,12 @@ class CaseGeneration(unittest.TestCase):
         kinds = [c["kind"] for c in cases]
         self.assertEqual(kinds.count("situational"), 56)  # 50 templated + 6 half/game/timeouts
         self.assertEqual(kinds.count("missing"), 10)
-        self.assertEqual(len({c["id"] for c in cases}), 66)
+        self.assertEqual(kinds.count("assume"), 6)  # score and/or time left out; gold is the default
+        self.assertEqual(len({c["id"] for c in cases}), 72)
 
     def test_situational_gold_is_consistent_with_text(self):
         for c in make_cases.build_cases():
-            if c["kind"] != "situational":
+            if c["kind"] == "missing":
                 self.assertIsNone(c["gold"])
                 continue
             g = c["gold"]

@@ -1,4 +1,4 @@
-"""Write evals/cases.jsonl: 50 templated plus 6 hand-written (half/game/timeouts) situational cases with gold args and 10 missing-info cases.
+"""Write evals/cases.jsonl: 50 templated plus 6 hand-written (half/game/timeouts) situational cases with gold args, 10 missing-info cases, and 6 assume cases (score or time left out; gold is the assumed default).
 
     py evals/make_cases.py          # deterministic: same seed, same file every time
 """
@@ -60,6 +60,24 @@ EXTRA = [
      _g(4, 2, "opp", 40, 4, "0:25", -2, timeouts=0, opp_timeouts=1)),
     ("timeouts", "3rd and goal from their 6, down 5, 1:30 left in the half, one timeout left. What's the play?",
      _g(3, 6, "opp", 6, 2, "1:30", -5, timeouts=1)),
+]
+
+
+# Assume cases: score and/or time left out. Gold carries the defaults the assistant fills in:
+# score 0, clock 7:30 (quarter given), quarter 4 (clock given), quarter 2 and clock 10:00 (neither).
+ASSUME = [
+    ("assume-score", "3rd and 6 at the opponent's 33, 3:10 left in the 3rd quarter. What do we run?",
+     _g(3, 6, "opp", 33, 3, "3:10", 0)),
+    ("assume-clock", "1st and 10 at our own 25, tied, 3rd quarter. What's the play?",
+     _g(1, 10, "own", 25, 3, "7:30", 0)),
+    ("assume-quarter", "4th and 2 at their 40, down 4, 1:30 left. Best play?",
+     _g(4, 2, "opp", 40, 4, "1:30", -4)),
+    ("assume-neither", "2nd and 8 at our own 30, up 6. Your call?",
+     _g(2, 8, "own", 30, 2, "10:00", 6)),
+    ("assume-both", "1st and goal from their 4. What do we run?",
+     _g(1, 4, "opp", 4, 2, "10:00", 0)),
+    ("assume-4th", "4th and 4 at their 38. Go for it or kick?",
+     _g(4, 4, "opp", 38, 2, "10:00", 0)),
 ]
 
 
@@ -145,6 +163,9 @@ def build_cases():
     for i, text in enumerate(MISSING, 1):
         cases.append({"id": f"miss-{i:02d}", "kind": "missing", "template": None,
                       "text": text, "gold": None})
+    for i, (tag, text, gold) in enumerate(ASSUME, 1):
+        cases.append({"id": f"assume-{i:02d}", "kind": "assume", "template": tag,
+                      "text": text, "gold": gold})
     return cases
 
 

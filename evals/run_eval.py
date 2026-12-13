@@ -1,7 +1,8 @@
 """Run evals/cases.jsonl through the harness and score it.
 
-    py evals/run_eval.py --model qwen2.5:7b            # all 60 cases
-    py evals/run_eval.py --model qwen3:8b --limit 30   # quick run (stratified: 25 situational, 5 missing)
+    py evals/run_eval.py --model qwen2.5:7b            # all 72 cases in evals/cases.jsonl
+    py evals/run_eval.py --model qwen3:8b --limit 30   # quick run, sampled in proportion to each kind
+    py evals/run_eval.py --model qwen3:8b --cases evals/real_cases.jsonl
 
 Writes evals/results/<model>.json (per-case results and the summary) and prints a summary table.
 """
@@ -22,6 +23,8 @@ import harness  # noqa: E402
 from tools import to_yardline_100  # noqa: E402
 
 CASES = os.path.join(HERE, "cases.jsonl")
+SIT_KINDS = ("situational", "assume")  # scored on the tool call; "assume" also checks the "Assuming" line
+NO_GO = ("Punt", "Field goal")  # tool play names that are not a go for it
 RESULTS_DIR = os.path.join(HERE, "results")
 ARG_KEYS = ["down", "distance", "field_side", "yard_line", "quarter", "clock", "score_diff"]
 
@@ -97,6 +100,14 @@ def arg_matches(args, gold):
     return out
 
 
+def top_play(out):
+    """The top play of the first successful recommend_play result the model got, or None."""
+    for c in out["tool_calls"]:
+        if c["name"] == "recommend_play" and "top_3" in (c["result"] or {}):
+            return c["result"]["top_3"][0]["play"]
+    return None
+
+
 def score_situational(out, case):
     gold = case["gold"]
     first = next((c for c in out["tool_calls"] if c["name"] == "recommend_play"), None)
@@ -124,15 +135,19 @@ def pct(n, d):
     return round(100.0 * n / d, 1) if d else 0.0
 
 
-def summarize(rows, situational, missing):
+def summarize(rows, situational, missing, assume, go):
     all_calls = [c for r in rows for c in r["tool_calls"]]
     errors = sum(1 for c in all_calls if "error" in (c["result"] or {}))
-    n_sit, n_miss = len(situational), len(missing)
+    n_sit, n_miss, n_ass, n_go = len(situational), len(missing), len(assume), len(go)
     arg_acc = {k: pct(sum(r["arg_matches"][k] for r in situational), n_sit) for k in ARG_KEYS} if n_sit else {}
     lat = [r["latency_s"] for r in rows if r.get("latency_s") is not None]
     return {
         "n_situational": n_sit,
         "n_missing": n_miss,
+        "n_assume": n_ass,
+        "assume_stated_rate": pct(sum("Assuming" in r["answer"] for r in assume), n_ass),
+        "n_go": n_go,
+        "go_rate": pct(sum(r["top_play"] not in NO_GO for r in go), n_go),
         "tool_call_rate": pct(sum(r["tool_called"] for r in situational), n_sit),
         "arg_accuracy": arg_acc,
         "arg_accuracy_mean": round(sum(arg_acc.values()) / len(arg_acc), 1) if arg_acc else 0.0,
@@ -149,7 +164,8 @@ def summarize(rows, situational, missing):
 
 
 def print_table(model, s):
-    print(f"\nSummary for {model} ({s['n_situational']} situational, {s['n_missing']} missing-info)")
+    print(f"\nSummary for {model} ({s['n_situational']} tool-scored incl. {s['n_assume']} assume, "
+          f"{s['n_missing']} missing-info)")
     print(f"{'metric':<26}{'value':>10}")
     print("-" * 36)
     print(f"{'tool_call_rate (%)':<26}{s['tool_call_rate']:>10}")
@@ -157,6 +173,8 @@ def print_table(model, s):
         print(f"{'arg ' + k + ' (%)':<26}{v:>10}")
     print(f"{'arg accuracy mean (%)':<26}{s['arg_accuracy_mean']:>10}")
     print(f"{'exact match, all args (%)':<26}{s['exact_match_rate']:>10}")
+    print(f"{'assume_stated (%)':<26}{s['assume_stated_rate']:>10}")
+    print(f"{'go_rate, expect go (%)':<26}{s['go_rate']:>10}")
     print(f"{'abstain_rate (%)':<26}{s['abstain_rate']:>10}")
     print(f"{'asked a question (%)':<26}{s['asked_question_rate']:>10}")
     print(f"{'grounded_rate (%)':<26}{s['grounded_rate']:>10}")
@@ -165,25 +183,32 @@ def print_table(model, s):
     print(f"{'case failures':<26}{s['case_failures']:>10}")
 
 
-def load_cases(limit):
-    with open(CASES, encoding="utf-8") as f:
+def load_cases(limit, path=CASES):
+    """All cases, or a subset of `limit` cases: each kind gets its share (largest remainder), in file order."""
+    with open(path, encoding="utf-8") as f:
         rows = [json.loads(line) for line in f if line.strip()]
-    if limit is None:
+    if limit is None or limit >= len(rows):
         return rows
-    n_miss = round(limit * 10 / 60)
-    sit = [r for r in rows if r["kind"] == "situational"][:limit - n_miss]
-    miss = [r for r in rows if r["kind"] == "missing"][:n_miss]
-    return sit + miss
+    by_kind = {}
+    for i, r in enumerate(rows):
+        by_kind.setdefault(r["kind"], []).append(i)
+    quota = {k: limit * len(ix) / len(rows) for k, ix in by_kind.items()}
+    take = {k: int(q) for k, q in quota.items()}
+    for k in sorted(quota, key=lambda k: -(quota[k] - take[k]))[:limit - sum(take.values())]:
+        take[k] += 1
+    chosen = {i for k, ix in by_kind.items() for i in ix[:take[k]]}
+    return [r for i, r in enumerate(rows) if i in chosen]
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="run_eval.py")
     parser.add_argument("--model", required=True)
-    parser.add_argument("--limit", type=int, default=None, help="run a stratified subset of N cases")
+    parser.add_argument("--limit", type=int, default=None, help="run a subset of N cases, proportional to each kind")
+    parser.add_argument("--cases", default=CASES, help="cases file (default evals/cases.jsonl)")
     args = parser.parse_args()
 
-    cases = load_cases(args.limit)
+    cases = load_cases(args.limit, args.cases)
     print(f"warming up {args.model} ...", flush=True)
     try:
         harness.chat(args.model, [{"role": "user", "content": "hello"}])
@@ -192,7 +217,8 @@ def main():
 
     rows = []
     for i, case in enumerate(cases, 1):
-        row = {"id": case["id"], "kind": case["kind"], "text": case["text"], "gold": case["gold"]}
+        row = {"id": case["id"], "kind": case["kind"], "text": case["text"], "gold": case["gold"],
+               "expect": case.get("expect")}
         try:
             out = harness.run([{"role": "user", "content": case["text"]}], args.model)
             row.update({"answer": out["answer"], "tool_calls": out["trace"]["tool_calls"],
@@ -201,7 +227,8 @@ def main():
         except Exception as e:
             row.update({"answer": "", "tool_calls": [], "steps": 0, "latency_s": None,
                         "max_steps_hit": False, "error": f"{type(e).__name__}: {e}"})
-        if case["kind"] == "situational":
+        row["top_play"] = top_play(row)
+        if case["kind"] in SIT_KINDS:
             row.update(score_situational(row, case))
             row["abstained"] = False
             row["asked_question"] = False
@@ -217,13 +244,15 @@ def main():
               f"latency={row['latency_s']}s calls={[c['name'] for c in row['tool_calls']]}"
               + (f" ERROR={row['error']}" if row.get("error") else ""), flush=True)
 
-    situational = [r for r in rows if r["kind"] == "situational"]
+    situational = [r for r in rows if r["kind"] in SIT_KINDS]
     missing = [r for r in rows if r["kind"] == "missing"]
-    summary = summarize(rows, situational, missing)
+    assume = [r for r in rows if r["kind"] == "assume"]
+    go = [r for r in rows if r.get("expect") == "go"]
+    summary = summarize(rows, situational, missing, assume, go)
     os.makedirs(RESULTS_DIR, exist_ok=True)
     path = os.path.join(RESULTS_DIR, f"{sanitize(args.model)}.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"model": args.model, "limit": args.limit,
+        json.dump({"model": args.model, "limit": args.limit, "cases_file": os.path.basename(args.cases),
                    "run_at": datetime.datetime.now().isoformat(timespec="seconds"),
                    "summary": summary, "cases": rows}, f, indent=2, ensure_ascii=False)
         f.write("\n")

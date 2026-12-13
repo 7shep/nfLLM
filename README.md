@@ -90,6 +90,13 @@ chooses arguments and writes the answer; `fb.py` does all the football.
 - `prompts.py` holds the system prompt. It tells the model to call a tool for any situational
   question, to ask instead of guessing when down, distance, field position, score or time is
   missing, and to ground the final answer in the tool output.
+- Ask or assume: when down, distance or field position is missing (or the facts are
+  impossible or contradictory), the assistant asks one short question and makes no tool call.
+  When the score or the time left is missing but down, distance and field are given, it assumes
+  neutral defaults, calls the tool
+  and starts its answer with "Assuming ...", naming each assumed value. Defaults: score missing
+  means tied (0); quarter given with no clock means 7:30; clock given with no quarter means
+  quarter 4; neither means quarter 2 and 10:00. Timeouts are never assumed.
 - `tools.py` defines `recommend_play` and `win_probability` as JSON-schema tools (Ollama's
   OpenAI-style format). `call_tool()` validates every argument (types, ranges, the `own`/`opp`
   enum, `M:SS` clock, distance no longer than the yards to the goal line) and returns
@@ -112,15 +119,17 @@ Evals (`evals/`):
 
 - `make_cases.py` writes `evals/cases.jsonl` deterministically (seed fixed): 50 situational
   questions from 10 phrasing templates with gold arguments, 6 hand-written cases for half/game
-  wording and timeouts (`sit-51`..`sit-56`; timeouts are scored only where the case states them), and 10 missing-info questions whose
-  gold behaviour is to ask a question and make no tool call.
-- `run_eval.py --model M [--limit N]` runs the cases through the harness and writes
+  wording and timeouts (`sit-51`..`sit-56`; timeouts are scored only where the case states them), 10 missing-info questions whose
+  gold behaviour is to ask a question and make no tool call, and 6 `assume` cases (score or
+  clock left out) whose gold is a tool call with the defaults and an answer starting "Assuming".
+- `run_eval.py --model M [--limit N] [--cases FILE]` runs the cases through the harness and writes
   `evals/results/<model>.json` (per-case results and summary), then prints a table. Metrics:
   tool-call rate, per-argument and all-argument accuracy (field position judged on
   yardline_100, so midfield passes either side), abstain rate on missing-info cases,
   grounded rate (the answer names the gold top play first, using the pretty name or a synonym
-  from `SYNONYMS`), invalid-call rate (tool calls that returned an error), and mean latency.
-  `--limit N` runs a stratified subset (about 5/6 situational, 1/6 missing-info).
+  from `SYNONYMS`), invalid-call rate (tool calls that returned an error), assume-stated rate, go rate on cases
+  whose gold is "go", and mean latency. `--limit N` runs a subset stratified in proportion to
+  the case kinds; `--cases evals/real_cases.jsonl` runs the real-question set.
 
 Unit tests need no model: `py -m unittest test_harness -v`.
 

@@ -264,7 +264,77 @@ class Proportions(unittest.TestCase):
             self.assertLessEqual(abs(share - target), 0.03, f"{kind}: {share:.3f} vs {target}")
 
 
+def final_answer_text(messages):
+    """The last assistant message with no tool call (the answer the user reads)."""
+    return next(m["content"] for m in reversed(messages) if m["role"] == "assistant" and not m.get("tool_calls"))
+
+
+class Assume(unittest.TestCase):
+    ORD = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th"}
+
+    def chats(self):
+        chats = [ex for ex in examples() if ex["kind"] == "assume"]
+        self.assertTrue(chats)
+        return chats
+
+    def test_tool_args_are_the_defaults_for_what_was_omitted(self):
+        for ex in self.chats():
+            omit = set(ex["omitted"])
+            calls = list(tool_calls_in(ex["messages"]))
+            self.assertTrue(calls, ex["id"])
+            args = calls[0][2]
+            if "score" in omit:
+                self.assertEqual(args["score_diff"], 0, ex["id"])
+            if "clock" in omit:
+                self.assertEqual(args["clock"], "10:00" if "quarter" in omit else "7:30", ex["id"])
+            if "quarter" in omit:
+                self.assertEqual(args["quarter"], 2 if "clock" in omit else 4, ex["id"])
+
+    def test_final_answer_starts_with_assuming_and_names_each_value(self):
+        for ex in self.chats():
+            omit = set(ex["omitted"])
+            answer = final_answer_text(ex["messages"])
+            self.assertTrue(answer.startswith("Assuming "), f"{ex['id']}: {answer!r}")
+            prefix = answer.split(": ", 1)[0]
+            args = list(tool_calls_in(ex["messages"]))[0][2]
+            if "score" in omit:
+                self.assertIn("a tied game", prefix, ex["id"])
+            if "clock" in omit:
+                self.assertIn(f"{args['clock']} left", prefix, ex["id"])
+            if "quarter" in omit:
+                self.assertIn(f"{self.ORD[args['quarter']]} quarter", prefix, ex["id"])
+
+    def test_assume_chats_omit_at_least_one_fact(self):
+        for ex in self.chats():
+            self.assertTrue(ex["omitted"], ex["id"])
+            self.assertTrue(set(ex["omitted"]) <= {"score", "clock", "quarter"}, ex["id"])
+
+
+class AssumingOnlyWhenAssumed(unittest.TestCase):
+    def test_no_other_kind_starts_an_answer_with_assuming(self):
+        for ex in examples():
+            if ex["kind"] == "assume":
+                continue
+            for m in ex["messages"]:
+                if m["role"] == "assistant" and not m.get("tool_calls"):
+                    self.assertFalse(m["content"].startswith("Assuming"), ex["id"])
+
+
 class Missing(unittest.TestCase):
+    def test_missing_and_clarify_always_omit_down_distance_or_field(self):
+        chats = [ex for ex in examples() if ex["kind"] in ("missing", "clarify")]
+        self.assertTrue(chats)
+        for ex in chats:
+            self.assertTrue(set(ex["omitted"]) & set(make_sft.DDF), ex["id"])
+
+    def test_question_asks_only_for_down_distance_or_field(self):
+        for ex in examples():
+            if ex["kind"] not in ("missing", "clarify"):
+                continue
+            question = next(m["content"] for m in ex["messages"][1:] if m["role"] == "assistant")
+            self.assertNotRegex(question, r"score|quarter|time", ex["id"])
+
+
     def test_missing_chats_never_call_a_tool(self):
         chats = [ex for ex in examples() if ex["kind"] == "missing"]
         self.assertTrue(chats)
