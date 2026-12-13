@@ -136,46 +136,51 @@ Unit tests need no model: `py -m unittest test_harness -v`.
 ### Results: fine-tune vs base models
 
 `football-qwen3b` is Qwen2.5-3B-Instruct after QLoRA on 1,900 synthetic chats (`train/`), merged
-and imported to Ollama as Q4_K_M (`train/merge_lora.py`). All runs at temperature 0 with
+and imported to Ollama twice (`train/merge_lora.py`): `football-qwen3b-f16` (unquantized, 6.2 GB)
+and `football-qwen3b` (Q4_K_M, 1.9 GB). All runs at temperature 0 with
 `num_ctx` 8192. Results in `evals/results/`.
 
 Main set (`evals/cases.jsonl`, 72 cases: 62 tool-scored incl. 6 assume, 10 missing-info):
 
-| Metric | football-qwen3b | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
-|---|---|---|---|---|
-| tool_call_rate | 100.0% | 100.0% | 100.0% | 100.0% |
-| arg accuracy, mean of 7 args | 95.6% | 96.1% | 94.0% | 97.2% |
-| exact match, all 7 args | 77.4% | 75.8% | 67.7% | 80.6% |
-| abstain_rate, missing-info | **100.0%** | 30.0% | 40.0% | 50.0% |
-| assume_stated | 16.7% | 16.7% | 83.3% | 100.0% |
-| grounded_rate | 83.9% | 85.5% | 77.4% | 91.9% |
-| invalid_call_rate | 39.8% | 11.0% | 19.2% | 11.1% |
-| mean latency | 6.5 s | 6.5 s | 8.7 s | 8.8 s |
+| Metric | fine-tune f16 | fine-tune Q4_K_M | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
+|---|---|---|---|---|---|
+| tool_call_rate | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| arg accuracy, mean of 7 args | 98.2% | 95.6% | 96.1% | 94.0% | 97.2% |
+| exact match, all 7 args | **90.3%** | 77.4% | 75.8% | 67.7% | 80.6% |
+| abstain_rate, missing-info | **100.0%** | 100.0% | 30.0% | 40.0% | 50.0% |
+| assume_stated | 66.7% | 16.7% | 16.7% | 83.3% | 100.0% |
+| grounded_rate | 93.5% | 83.9% | 85.5% | 77.4% | 91.9% |
+| invalid_call_rate | 11.6% | 39.8% | 11.0% | 19.2% | 11.1% |
+| mean latency | 8.6 s | 6.5 s | 6.5 s | 8.7 s | 8.8 s |
 
 Real-question set (`evals/real_cases.jsonl`, 24 cases: 21 tool-scored incl. 7 assume, 3 missing-info):
 
-| Metric | football-qwen3b | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
-|---|---|---|---|---|
-| tool_call_rate | 95.2% | 100.0% | 100.0% | 100.0% |
-| arg accuracy, mean of 7 args | 83.0% | 85.0% | 84.4% | 96.6% |
-| exact match, all 7 args | 33.3% | 38.1% | 42.9% | 76.2% |
-| abstain_rate, missing-info | 33.3% | 0.0% | 0.0% | 33.3% |
-| assume_stated | 28.6% | 14.3% | 85.7% | 100.0% |
-| go_rate, expect go | 91.7% | 91.7% | 100.0% | 100.0% |
-| grounded_rate | 57.1% | 42.9% | 57.1% | 81.0% |
-| invalid_call_rate | 64.4% | 63.4% | 40.7% | 8.7% |
-| mean latency | 7.9 s | 8.0 s | 9.2 s | 8.6 s |
+| Metric | fine-tune f16 | fine-tune Q4_K_M | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
+|---|---|---|---|---|---|
+| tool_call_rate | 100.0% | 95.2% | 100.0% | 100.0% | 100.0% |
+| arg accuracy, mean of 7 args | 95.2% | 83.0% | 85.0% | 84.4% | 96.6% |
+| exact match, all 7 args | 71.4% | 33.3% | 38.1% | 42.9% | 76.2% |
+| abstain_rate, missing-info | 33.3% | 33.3% | 0.0% | 0.0% | 33.3% |
+| assume_stated | 85.7% | 28.6% | 14.3% | 85.7% | 100.0% |
+| go_rate, expect go | n/a | 91.7% | 91.7% | 100.0% | 100.0% |
+| grounded_rate | 90.5% | 57.1% | 42.9% | 57.1% | 81.0% |
+| invalid_call_rate | 18.5% | 64.4% | 63.4% | 40.7% | 8.7% |
+| mean latency | 9.3 s | 7.9 s | 8.0 s | 9.2 s | 8.6 s |
 
 The main set has no go-for-it cases, so go_rate applies only to the real set.
 
 What the fine-tune changed (v1):
 
-- **Learned:** asking for missing down, distance or field position (abstain 30% to 100% on the
-  main set). This was the base 3B's biggest failure.
-- **Not learned:** the assume-defaults behaviour. It rarely opens with "Assuming..." and often
-  drops `score_diff`, `clock` or `quarter` instead of filling the defaults, so the tool rejects
-  the call and it retries (invalid calls 11% to 40% on the main set).
-- **Real phrasing:** no gain over the base 3B; qwen3:8b is far ahead.
+- **Unquantized, it beats every base model on the main set** (exact match 90% vs 81% for
+  qwen3:8b) and it asks for missing down, distance or field position every time, against 30%
+  for the base 3B. On real phrasing it is close to qwen3:8b (71% vs 76% exact match) at under
+  half the size.
+- **Q4_K_M quantization undoes most of it.** The 4-bit export drops arguments on retries and
+  sometimes sends yardline_100 as `yard_line`; invalid calls go from 12% to 40%. The base 3B
+  survives the same quantization (Ollama's `qwen2.5:3b` is Q4_K_M), so a LoRA fine-tune
+  needs a gentler export.
+- **Still weak:** assume_stated (67% main, 86% real) and abstaining on real missing-info
+  questions (1 of 3).
 
 Earlier 60-case baselines (before assume cases and the `num_ctx` pin) are in git history.
 

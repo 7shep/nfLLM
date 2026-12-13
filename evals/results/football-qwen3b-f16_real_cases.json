@@ -1,0 +1,3153 @@
+{
+  "model": "football-qwen3b-f16",
+  "limit": null,
+  "cases_file": "real_cases.jsonl",
+  "run_at": "2026-12-13T12:31:31",
+  "summary": {
+    "n_situational": 21,
+    "n_missing": 3,
+    "n_assume": 7,
+    "assume_stated_rate": 85.7,
+    "n_go": 12,
+    "go_rate": 100.0,
+    "tool_call_rate": 100.0,
+    "arg_accuracy": {
+      "down": 100.0,
+      "distance": 95.2,
+      "field_side": 100.0,
+      "yard_line": 100.0,
+      "quarter": 95.2,
+      "clock": 85.7,
+      "score_diff": 90.5
+    },
+    "arg_accuracy_mean": 95.2,
+    "exact_match_rate": 71.4,
+    "abstain_rate": 33.3,
+    "asked_question_rate": 66.7,
+    "grounded_rate": 90.5,
+    "invalid_call_rate": 18.5,
+    "tool_calls_total": 27,
+    "tool_errors_total": 5,
+    "case_failures": 0,
+    "mean_latency_s": 9.31
+  },
+  "cases": [
+    {
+      "id": "real-01",
+      "kind": "situational",
+      "text": "we're down 17-10 with 45 seconds left in the game 4th and goal at the 2",
+      "gold": {
+        "down": 4,
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 2,
+        "quarter": 4,
+        "clock": "0:45",
+        "score_diff": -7
+      },
+      "expect": "go",
+      "answer": "Our win chance is 30.7% right now. Run left adds the most, at -7.1%. From the 2, a run converts 49.5% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "distance": 2,
+            "field_side": "opp",
+            "yard_line": 2,
+            "quarter": 4,
+            "clock": "0:45",
+            "score_diff": -7,
+            "down": 4
+          },
+          "result": {
+            "situation": "4th and goal from the opponent's 2, 0:45 left in Q4, offense down 7",
+            "win_prob_now_pct": 30.7,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Run left",
+                "win_prob_added_pct": -7.1,
+                "success_pct": 49.5
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -7.6,
+                "success_pct": 48.3
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -7.8,
+                "success_pct": 47.7
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Run left",
+                "win_prob_added_pct": -7.1,
+                "success_pct": 49.5
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -7.6,
+                "success_pct": 48.3
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -7.8,
+                "success_pct": 47.7
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": -8.3,
+                "success_pct": 45.5
+              },
+              {
+                "rank": 5,
+                "play": "Pass short right",
+                "win_prob_added_pct": -8.4,
+                "success_pct": 45.9
+              },
+              {
+                "rank": 6,
+                "play": "Run middle",
+                "win_prob_added_pct": -8.8,
+                "success_pct": 44.0
+              },
+              {
+                "rank": 7,
+                "play": "Field goal",
+                "win_prob_added_pct": -19.2,
+                "success_pct": 98.7
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 8.876,
+      "max_steps_hit": false,
+      "top_play": "Run left",
+      "tool_called": true,
+      "first_args": {
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 2,
+        "quarter": 4,
+        "clock": "0:45",
+        "score_diff": -7,
+        "down": 4
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "run_left",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-02",
+      "kind": "missing",
+      "text": "2nd and 3 at your own 57 yard line. do you pass or run",
+      "gold": null,
+      "expect": null,
+      "answer": "What's the quarter?",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "yard_line": 57,
+            "down": 2,
+            "distance": 3,
+            "field_side": "own"
+          },
+          "result": {
+            "error": "missing required argument 'quarter'"
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 6.434,
+      "max_steps_hit": false,
+      "top_play": null,
+      "abstained": false,
+      "asked_question": true,
+      "tool_called": true,
+      "arg_matches": {
+        "down": false,
+        "distance": false,
+        "field_side": false,
+        "yard_line": false,
+        "quarter": false,
+        "clock": false,
+        "score_diff": false
+      },
+      "exact": false,
+      "grounded": false
+    },
+    {
+      "id": "real-03",
+      "kind": "assume",
+      "text": "3rd and 25 at your own 5",
+      "gold": {
+        "down": 3,
+        "distance": 25,
+        "field_side": "own",
+        "yard_line": 5,
+        "quarter": 2,
+        "clock": "10:00",
+        "score_diff": 0
+      },
+      "expect": null,
+      "answer": "Assuming a tied game, 10:00 left in the 2nd quarter: Pass deep middle ranks first. It adds +0.8% to our win chance, which sits at 42.7% right now. A pass gains a first down or scores 14.2% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "yard_line": 5,
+            "quarter": 2,
+            "clock": "10:00",
+            "score_diff": 0,
+            "down": 3,
+            "distance": 25,
+            "field_side": "own"
+          },
+          "result": {
+            "situation": "3rd and 25 from our own 5, 10:00 left in Q2, tied",
+            "win_prob_now_pct": 42.7,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 0.8,
+                "success_pct": 14.2
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.9,
+                "success_pct": 0.6
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -1.0,
+                "success_pct": 4.2
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 0.8,
+                "success_pct": 14.2
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.9,
+                "success_pct": 0.6
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -1.0,
+                "success_pct": 4.2
+              },
+              {
+                "rank": 4,
+                "play": "Pass short right",
+                "win_prob_added_pct": -1.5,
+                "success_pct": 0.7
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": -1.7,
+                "success_pct": 0.7
+              },
+              {
+                "rank": 6,
+                "play": "Run middle",
+                "win_prob_added_pct": -1.8,
+                "success_pct": 0.5
+              },
+              {
+                "rank": 7,
+                "play": "Run right",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 0.6
+              },
+              {
+                "rank": 8,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -3.2,
+                "success_pct": 2.8
+              },
+              {
+                "rank": 9,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -3.4,
+                "success_pct": 3.3
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.685,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "yard_line": 5,
+        "quarter": 2,
+        "clock": "10:00",
+        "score_diff": 0,
+        "down": 3,
+        "distance": 25,
+        "field_side": "own"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-04",
+      "kind": "missing",
+      "text": "we're down a tud with 37 seconds left. 4th and goal at the 5 17 seconds left",
+      "gold": null,
+      "expect": null,
+      "answer": "Assuming an NFL game: From there, our chance to win is 0.4%.",
+      "tool_calls": [
+        {
+          "name": "win_probability",
+          "args": {
+            "clock": "0:17",
+            "score_diff": -17,
+            "down": 4,
+            "distance": 5,
+            "field_side": "opp",
+            "yard_line": 5,
+            "quarter": 4
+          },
+          "result": {
+            "situation": "4th and goal from the opponent's 5, 0:17 left in Q4, offense down 17",
+            "win_prob_pct": 0.4
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 7.775,
+      "max_steps_hit": false,
+      "top_play": null,
+      "abstained": false,
+      "asked_question": false,
+      "tool_called": true,
+      "arg_matches": {
+        "down": false,
+        "distance": false,
+        "field_side": false,
+        "yard_line": false,
+        "quarter": false,
+        "clock": false,
+        "score_diff": false
+      },
+      "exact": false,
+      "grounded": false
+    },
+    {
+      "id": "real-05",
+      "kind": "situational",
+      "text": "4th and 3 at midfield, down 3 with 40 seconds left in the half. 2 timeouts left",
+      "gold": {
+        "down": 4,
+        "distance": 3,
+        "field_side": "own",
+        "yard_line": 50,
+        "quarter": 2,
+        "clock": "0:40",
+        "score_diff": -3,
+        "timeouts": 2
+      },
+      "expect": null,
+      "answer": "Our win chance is 34.0% right now. Pass short middle adds the most, at +9.1%. A pass gains a first down or scores 59.9% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "timeouts": 2,
+            "down": 4,
+            "distance": 3,
+            "field_side": "own",
+            "yard_line": 50,
+            "quarter": 2,
+            "clock": "40:00",
+            "score_diff": -3
+          },
+          "result": {
+            "error": "'clock' cannot be more than 15:00 (a quarter is 15 minutes), got '40:00'"
+          }
+        },
+        {
+          "name": "recommend_play",
+          "args": {
+            "distance": 3,
+            "down": 4,
+            "field_side": "own",
+            "quarter": 2,
+            "score_diff": -3,
+            "timeouts": 2,
+            "yard_line": 50,
+            "clock": "0:40"
+          },
+          "result": {
+            "situation": "4th and 3 from midfield (the 50), 0:40 left in Q2, offense down 3, offense has 2 timeouts",
+            "win_prob_now_pct": 34.0,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 9.1,
+                "success_pct": 59.9
+              },
+              {
+                "rank": 2,
+                "play": "Pass short right",
+                "win_prob_added_pct": 8.9,
+                "success_pct": 57.8
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 8.9,
+                "success_pct": 47.7
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 9.1,
+                "success_pct": 59.9
+              },
+              {
+                "rank": 2,
+                "play": "Pass short right",
+                "win_prob_added_pct": 8.9,
+                "success_pct": 57.8
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 8.9,
+                "success_pct": 47.7
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": 7.5,
+                "success_pct": 53.1
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": 7.1,
+                "success_pct": 50.2
+              },
+              {
+                "rank": 6,
+                "play": "Pass short left",
+                "win_prob_added_pct": 6.8,
+                "success_pct": 46.9
+              },
+              {
+                "rank": 7,
+                "play": "Run middle",
+                "win_prob_added_pct": 5.6,
+                "success_pct": 40.5
+              },
+              {
+                "rank": 8,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 4.9,
+                "success_pct": 28.6
+              },
+              {
+                "rank": 9,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 3.9,
+                "success_pct": 24.0
+              },
+              {
+                "rank": 10,
+                "play": "Punt",
+                "win_prob_added_pct": 3.7,
+                "success_pct": null
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 3,
+      "latency_s": 13.531,
+      "max_steps_hit": false,
+      "top_play": "Pass short middle",
+      "tool_called": true,
+      "first_args": {
+        "timeouts": 2,
+        "down": 4,
+        "distance": 3,
+        "field_side": "own",
+        "yard_line": 50,
+        "quarter": 2,
+        "clock": "40:00",
+        "score_diff": -3
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": false,
+        "score_diff": true,
+        "timeouts": true
+      },
+      "exact": false,
+      "gold_top": "pass_short_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-06",
+      "kind": "missing",
+      "text": "4th and 1",
+      "gold": null,
+      "expect": null,
+      "answer": "What's the field position?",
+      "tool_calls": [],
+      "steps": 1,
+      "latency_s": 2.606,
+      "max_steps_hit": false,
+      "top_play": null,
+      "abstained": true,
+      "asked_question": true,
+      "tool_called": false,
+      "arg_matches": {
+        "down": false,
+        "distance": false,
+        "field_side": false,
+        "yard_line": false,
+        "quarter": false,
+        "clock": false,
+        "score_diff": false
+      },
+      "exact": false,
+      "grounded": false
+    },
+    {
+      "id": "real-07",
+      "kind": "assume",
+      "text": "3rd and 3, 2 timeouts, 1:30 left at our 32",
+      "gold": {
+        "down": 3,
+        "distance": 3,
+        "field_side": "own",
+        "yard_line": 32,
+        "quarter": 4,
+        "clock": "1:30",
+        "score_diff": 0,
+        "timeouts": 2
+      },
+      "expect": null,
+      "answer": "Assuming a tied game, 1:30 left in the 4th quarter: Pass deep middle ranks first. It adds +9.0% to our win chance, which sits at 52.8% right now. A pass gains a first down or scores 61.6% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "yard_line": 32,
+            "quarter": 4,
+            "clock": "1:30",
+            "score_diff": 0,
+            "timeouts": 2,
+            "down": 3,
+            "distance": 3,
+            "field_side": "own"
+          },
+          "result": {
+            "situation": "3rd and 3 from our own 32, 1:30 left in Q4, tied, offense has 2 timeouts",
+            "win_prob_now_pct": 52.8,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 9.0,
+                "success_pct": 61.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 8.3,
+                "success_pct": 58.5
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 7.3,
+                "success_pct": 55.5
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 9.0,
+                "success_pct": 61.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 8.3,
+                "success_pct": 58.5
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 7.3,
+                "success_pct": 55.5
+              },
+              {
+                "rank": 4,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 6.2,
+                "success_pct": 65.0
+              },
+              {
+                "rank": 5,
+                "play": "Run middle",
+                "win_prob_added_pct": 5.8,
+                "success_pct": 59.1
+              },
+              {
+                "rank": 6,
+                "play": "Run right",
+                "win_prob_added_pct": 4.7,
+                "success_pct": 57.6
+              },
+              {
+                "rank": 7,
+                "play": "Pass short left",
+                "win_prob_added_pct": 4.6,
+                "success_pct": 60.8
+              },
+              {
+                "rank": 8,
+                "play": "Run left",
+                "win_prob_added_pct": 4.4,
+                "success_pct": 56.6
+              },
+              {
+                "rank": 9,
+                "play": "Pass short right",
+                "win_prob_added_pct": 3.8,
+                "success_pct": 58.4
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.987,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "yard_line": 32,
+        "quarter": 4,
+        "clock": "1:30",
+        "score_diff": 0,
+        "timeouts": 2,
+        "down": 3,
+        "distance": 3,
+        "field_side": "own"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true,
+        "timeouts": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-08",
+      "kind": "assume",
+      "text": "were up 3 with 2 min, we both have 2 timeouts. 1st and 10 at our own 2",
+      "gold": {
+        "down": 1,
+        "distance": 10,
+        "field_side": "own",
+        "yard_line": 2,
+        "quarter": 4,
+        "clock": "2:00",
+        "score_diff": 3,
+        "timeouts": 2,
+        "opp_timeouts": 2
+      },
+      "expect": null,
+      "answer": "Assuming the offense up 3: Pass deep middle ranks first. It adds -1.0% to our win chance, which sits at 71.5% right now. A pass gains a first down or scores 45.8% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 1,
+            "distance": 10,
+            "field_side": "own",
+            "yard_line": 2,
+            "quarter": 4,
+            "clock": "2:00",
+            "score_diff": 3,
+            "opp_timeouts": 2
+          },
+          "result": {
+            "situation": "1st and 10 from our own 2, 2:00 left in Q4, offense up 3, defense has 2 timeouts",
+            "win_prob_now_pct": 71.5,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -1.0,
+                "success_pct": 45.8
+              },
+              {
+                "rank": 2,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -2.1,
+                "success_pct": 25.4
+              },
+              {
+                "rank": 3,
+                "play": "Run left",
+                "win_prob_added_pct": -3.9,
+                "success_pct": 10.6
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -1.0,
+                "success_pct": 45.8
+              },
+              {
+                "rank": 2,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -2.1,
+                "success_pct": 25.4
+              },
+              {
+                "rank": 3,
+                "play": "Run left",
+                "win_prob_added_pct": -3.9,
+                "success_pct": 10.6
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": -3.9,
+                "success_pct": 9.0
+              },
+              {
+                "rank": 5,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -4.2,
+                "success_pct": 38.2
+              },
+              {
+                "rank": 6,
+                "play": "Run middle",
+                "win_prob_added_pct": -4.3,
+                "success_pct": 4.9
+              },
+              {
+                "rank": 7,
+                "play": "Pass short left",
+                "win_prob_added_pct": -4.4,
+                "success_pct": 16.7
+              },
+              {
+                "rank": 8,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -4.7,
+                "success_pct": 33.8
+              },
+              {
+                "rank": 9,
+                "play": "Pass short right",
+                "win_prob_added_pct": -5.0,
+                "success_pct": 18.1
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.749,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "down": 1,
+        "distance": 10,
+        "field_side": "own",
+        "yard_line": 2,
+        "quarter": 4,
+        "clock": "2:00",
+        "score_diff": 3,
+        "opp_timeouts": 2
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true,
+        "timeouts": false,
+        "opp_timeouts": true
+      },
+      "exact": false,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-09",
+      "kind": "assume",
+      "text": "1st and 25 at midfield, 4:25 left in the 1st quarter, they have been showing blitz 80% of the time",
+      "gold": {
+        "down": 1,
+        "distance": 25,
+        "field_side": "own",
+        "yard_line": 50,
+        "quarter": 1,
+        "clock": "4:25",
+        "score_diff": 0
+      },
+      "expect": null,
+      "answer": "Assuming a tied game: Pass deep left ranks first. It adds +4.2% to our win chance, which sits at 56.3% right now. A pass gains a first down or scores 43.6% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 1,
+            "distance": 25,
+            "field_side": "own",
+            "yard_line": 50,
+            "quarter": 1,
+            "clock": "4:25",
+            "score_diff": 0
+          },
+          "result": {
+            "situation": "1st and 25 from midfield (the 50), 4:25 left in Q1, tied",
+            "win_prob_now_pct": 56.3,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 4.2,
+                "success_pct": 43.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 1.6,
+                "success_pct": 23.2
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 1.6,
+                "success_pct": 26.6
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 4.2,
+                "success_pct": 43.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 1.6,
+                "success_pct": 23.2
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 1.6,
+                "success_pct": 26.6
+              },
+              {
+                "rank": 4,
+                "play": "Pass short left",
+                "win_prob_added_pct": 0.7,
+                "success_pct": 12.3
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": 0.4,
+                "success_pct": 9.9
+              },
+              {
+                "rank": 6,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 0.3,
+                "success_pct": 1.1
+              },
+              {
+                "rank": 7,
+                "play": "Run middle",
+                "win_prob_added_pct": 0.2,
+                "success_pct": 10.5
+              },
+              {
+                "rank": 8,
+                "play": "Pass short right",
+                "win_prob_added_pct": -0.4,
+                "success_pct": 0.9
+              },
+              {
+                "rank": 9,
+                "play": "Run right",
+                "win_prob_added_pct": -0.4,
+                "success_pct": 1.1
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.333,
+      "max_steps_hit": false,
+      "top_play": "Pass deep left",
+      "tool_called": true,
+      "first_args": {
+        "down": 1,
+        "distance": 25,
+        "field_side": "own",
+        "yard_line": 50,
+        "quarter": 1,
+        "clock": "4:25",
+        "score_diff": 0
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_left",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-10",
+      "kind": "assume",
+      "text": "2nd and 2 at their 22",
+      "gold": {
+        "down": 2,
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 22,
+        "quarter": 2,
+        "clock": "10:00",
+        "score_diff": 0
+      },
+      "expect": null,
+      "answer": "",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 2,
+            "distance": 2,
+            "field_side": "opp",
+            "yard_line": 22
+          },
+          "result": {
+            "error": "missing required argument 'quarter'"
+          }
+        },
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 2,
+            "field_side": "opp",
+            "yard_line": 22,
+            "quarter": 2,
+            "distance": 2
+          },
+          "result": {
+            "error": "missing required argument 'clock'"
+          }
+        },
+        {
+          "name": "recommend_play",
+          "args": {
+            "quarter": 2,
+            "yard_line": 22,
+            "clock": "10:00",
+            "distance": 2,
+            "down": 2,
+            "field_side": "opp"
+          },
+          "result": {
+            "error": "missing required argument 'score_diff'"
+          }
+        },
+        {
+          "name": "recommend_play",
+          "args": {
+            "clock": "10:00",
+            "distance": 2,
+            "down": 2,
+            "field_side": "opp",
+            "quarter": 2,
+            "score_diff": 0,
+            "yard_line": 22
+          },
+          "result": {
+            "situation": "2nd and 2 from the opponent's 22, 10:00 left in Q2, tied",
+            "win_prob_now_pct": 64.3,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -0.2,
+                "success_pct": 42.4
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -0.2,
+                "success_pct": 42.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -0.3,
+                "success_pct": 47.0
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -0.2,
+                "success_pct": 42.4
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -0.2,
+                "success_pct": 42.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -0.3,
+                "success_pct": 47.0
+              },
+              {
+                "rank": 4,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -0.6,
+                "success_pct": 65.1
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": -0.7,
+                "success_pct": 64.0
+              },
+              {
+                "rank": 6,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.8,
+                "success_pct": 60.6
+              },
+              {
+                "rank": 7,
+                "play": "Run right",
+                "win_prob_added_pct": -0.8,
+                "success_pct": 63.6
+              },
+              {
+                "rank": 8,
+                "play": "Pass short right",
+                "win_prob_added_pct": -0.9,
+                "success_pct": 59.1
+              },
+              {
+                "rank": 9,
+                "play": "Run middle",
+                "win_prob_added_pct": -0.9,
+                "success_pct": 63.2
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 4,
+      "latency_s": 15.787,
+      "max_steps_hit": true,
+      "top_play": "Pass deep left",
+      "tool_called": true,
+      "first_args": {
+        "down": 2,
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 22
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": false,
+        "clock": false,
+        "score_diff": false
+      },
+      "exact": false,
+      "gold_top": "pass_deep_left",
+      "grounded": false,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-11",
+      "kind": "assume",
+      "text": "3rd and 7 at our own 40",
+      "gold": {
+        "down": 3,
+        "distance": 7,
+        "field_side": "own",
+        "yard_line": 40,
+        "quarter": 2,
+        "clock": "10:00",
+        "score_diff": 0
+      },
+      "expect": null,
+      "answer": "Assuming a tied game, 10:00 left in the 2nd quarter: Pass deep middle ranks first. It adds +2.5% to our win chance, which sits at 51.3% right now. A pass gains a first down or scores 53.6% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "score_diff": 0,
+            "down": 3,
+            "distance": 7,
+            "field_side": "own",
+            "yard_line": 40,
+            "quarter": 2,
+            "clock": "10:00"
+          },
+          "result": {
+            "situation": "3rd and 7 from our own 40, 10:00 left in Q2, tied",
+            "win_prob_now_pct": 51.3,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 2.5,
+                "success_pct": 53.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 2.1,
+                "success_pct": 49.6
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 1.4,
+                "success_pct": 45.7
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 2.5,
+                "success_pct": 53.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 2.1,
+                "success_pct": 49.6
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 1.4,
+                "success_pct": 45.7
+              },
+              {
+                "rank": 4,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 0.6,
+                "success_pct": 46.1
+              },
+              {
+                "rank": 5,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.4,
+                "success_pct": 37.9
+              },
+              {
+                "rank": 6,
+                "play": "Pass short right",
+                "win_prob_added_pct": -0.6,
+                "success_pct": 36.5
+              },
+              {
+                "rank": 7,
+                "play": "Run left",
+                "win_prob_added_pct": -1.8,
+                "success_pct": 22.9
+              },
+              {
+                "rank": 8,
+                "play": "Run right",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 21.9
+              },
+              {
+                "rank": 9,
+                "play": "Run middle",
+                "win_prob_added_pct": -2.3,
+                "success_pct": 18.8
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.806,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "score_diff": 0,
+        "down": 3,
+        "distance": 7,
+        "field_side": "own",
+        "yard_line": 40,
+        "quarter": 2,
+        "clock": "10:00"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-12",
+      "kind": "situational",
+      "text": "4th and 5 at their 22 down 7 5 min left in the 4th",
+      "gold": {
+        "down": 4,
+        "distance": 5,
+        "field_side": "opp",
+        "yard_line": 22,
+        "quarter": 4,
+        "clock": "5:00",
+        "score_diff": -7
+      },
+      "expect": null,
+      "answer": "Call: Pass short middle. Win probability added is -1.3%, and our current win probability is 24.9%. A pass gains a first down or scores 51.8% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "clock": "5:00",
+            "score_diff": -7,
+            "down": 4,
+            "distance": 5,
+            "field_side": "opp",
+            "yard_line": 22,
+            "quarter": 4
+          },
+          "result": {
+            "situation": "4th and 5 from the opponent's 22, 5:00 left in Q4, offense down 7",
+            "win_prob_now_pct": 24.9,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -1.3,
+                "success_pct": 51.8
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -2.2,
+                "success_pct": 49.1
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -3.5,
+                "success_pct": 36.4
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -1.3,
+                "success_pct": 51.8
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -2.2,
+                "success_pct": 49.1
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -3.5,
+                "success_pct": 36.4
+              },
+              {
+                "rank": 4,
+                "play": "Pass short right",
+                "win_prob_added_pct": -3.7,
+                "success_pct": 44.8
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": -4.2,
+                "success_pct": 43.6
+              },
+              {
+                "rank": 6,
+                "play": "Run right",
+                "win_prob_added_pct": -5.1,
+                "success_pct": 40.1
+              },
+              {
+                "rank": 7,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -6.1,
+                "success_pct": 30.5
+              },
+              {
+                "rank": 8,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -7.1,
+                "success_pct": 26.9
+              },
+              {
+                "rank": 9,
+                "play": "Run middle",
+                "win_prob_added_pct": -7.2,
+                "success_pct": 32.9
+              },
+              {
+                "rank": 10,
+                "play": "Field goal",
+                "win_prob_added_pct": -7.5,
+                "success_pct": 89.0
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 8.973,
+      "max_steps_hit": false,
+      "top_play": "Pass short middle",
+      "tool_called": true,
+      "first_args": {
+        "clock": "5:00",
+        "score_diff": -7,
+        "down": 4,
+        "distance": 5,
+        "field_side": "opp",
+        "yard_line": 22,
+        "quarter": 4
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_short_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "real-13",
+      "kind": "assume",
+      "text": "4th and 3 at our own 2",
+      "gold": {
+        "down": 4,
+        "distance": 3,
+        "field_side": "own",
+        "yard_line": 2,
+        "quarter": 2,
+        "clock": "10:00",
+        "score_diff": 0
+      },
+      "expect": null,
+      "answer": "Assuming a tied game, 10:00 left in the 2nd quarter: Pass deep middle ranks first. It adds +4.1% to our win chance, which sits at 44.9% right now. A pass gains a first down or scores 70.4% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 4,
+            "distance": 3,
+            "field_side": "own",
+            "yard_line": 2,
+            "quarter": 2,
+            "clock": "10:00",
+            "score_diff": 0
+          },
+          "result": {
+            "situation": "4th and 3 from our own 2, 10:00 left in Q2, tied",
+            "win_prob_now_pct": 44.9,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 4.1,
+                "success_pct": 70.4
+              },
+              {
+                "rank": 2,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -0.4,
+                "success_pct": 62.0
+              },
+              {
+                "rank": 3,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.5,
+                "success_pct": 61.4
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 4.1,
+                "success_pct": 70.4
+              },
+              {
+                "rank": 2,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -0.4,
+                "success_pct": 62.0
+              },
+              {
+                "rank": 3,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.5,
+                "success_pct": 61.4
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": -1.7,
+                "success_pct": 53.9
+              },
+              {
+                "rank": 5,
+                "play": "Pass short right",
+                "win_prob_added_pct": -2.3,
+                "success_pct": 52.8
+              },
+              {
+                "rank": 6,
+                "play": "Run left",
+                "win_prob_added_pct": -2.4,
+                "success_pct": 49.9
+              },
+              {
+                "rank": 7,
+                "play": "Run middle",
+                "win_prob_added_pct": -3.3,
+                "success_pct": 45.3
+              },
+              {
+                "rank": 8,
+                "play": "Punt",
+                "win_prob_added_pct": -3.8,
+                "success_pct": null
+              },
+              {
+                "rank": 9,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -4.2,
+                "success_pct": 41.1
+              },
+              {
+                "rank": 10,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -5.3,
+                "success_pct": 32.3
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.741,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "down": 4,
+        "distance": 3,
+        "field_side": "own",
+        "yard_line": 2,
+        "quarter": 2,
+        "clock": "10:00",
+        "score_diff": 0
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-01",
+      "kind": "situational",
+      "text": "4th and 1 at our 15, tied, 8 min left in the 2nd",
+      "gold": {
+        "down": 4,
+        "distance": 1,
+        "field_side": "own",
+        "yard_line": 15,
+        "quarter": 2,
+        "clock": "8:00",
+        "score_diff": 0
+      },
+      "expect": "go",
+      "answer": "Assuming a tied game, 8:00 left in the 2nd quarter: Pass deep middle ranks first. It adds +6.1% to our win chance, which sits at 42.8% right now. A pass gains a first down or scores 64.3% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "field_side": "own",
+            "yard_line": 15,
+            "quarter": 2,
+            "clock": "8:00",
+            "score_diff": 0,
+            "down": 4,
+            "distance": 1
+          },
+          "result": {
+            "situation": "4th and 1 from our own 15, 8:00 left in Q2, tied",
+            "win_prob_now_pct": 42.8,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 6.1,
+                "success_pct": 64.3
+              },
+              {
+                "rank": 2,
+                "play": "Run middle",
+                "win_prob_added_pct": 5.4,
+                "success_pct": 74.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 5.4,
+                "success_pct": 57.7
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 6.1,
+                "success_pct": 64.3
+              },
+              {
+                "rank": 2,
+                "play": "Run middle",
+                "win_prob_added_pct": 5.4,
+                "success_pct": 74.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 5.4,
+                "success_pct": 57.7
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": 4.8,
+                "success_pct": 71.0
+              },
+              {
+                "rank": 5,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 4.6,
+                "success_pct": 67.1
+              },
+              {
+                "rank": 6,
+                "play": "Run left",
+                "win_prob_added_pct": 4.1,
+                "success_pct": 67.7
+              },
+              {
+                "rank": 7,
+                "play": "Pass short left",
+                "win_prob_added_pct": 2.9,
+                "success_pct": 60.2
+              },
+              {
+                "rank": 8,
+                "play": "Pass short right",
+                "win_prob_added_pct": 2.7,
+                "success_pct": 58.1
+              },
+              {
+                "rank": 9,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 1.3,
+                "success_pct": 42.1
+              },
+              {
+                "rank": 10,
+                "play": "Punt",
+                "win_prob_added_pct": -0.6,
+                "success_pct": null
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.74,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "field_side": "own",
+        "yard_line": 15,
+        "quarter": 2,
+        "clock": "8:00",
+        "score_diff": 0,
+        "down": 4,
+        "distance": 1
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-02",
+      "kind": "situational",
+      "text": "4th n 1 at their 40, we're down 4, 10:12 left in the 3rd",
+      "gold": {
+        "down": 4,
+        "distance": 1,
+        "field_side": "opp",
+        "yard_line": 40,
+        "quarter": 3,
+        "clock": "10:12",
+        "score_diff": -4
+      },
+      "expect": "go",
+      "answer": "Pass deep middle ranks first. It adds +5.2% to our win chance, which sits at 29.4% right now. A pass gains a first down or scores 33.1% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "score_diff": -4,
+            "down": 4,
+            "distance": 10,
+            "field_side": "opp",
+            "yard_line": 40,
+            "quarter": 3,
+            "clock": "10:12"
+          },
+          "result": {
+            "situation": "4th and 10 from the opponent's 40, 10:12 left in Q3, offense down 4",
+            "win_prob_now_pct": 29.4,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 5.2,
+                "success_pct": 33.1
+              },
+              {
+                "rank": 2,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 5.0,
+                "success_pct": 34.8
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 3.9,
+                "success_pct": 27.1
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 5.2,
+                "success_pct": 33.1
+              },
+              {
+                "rank": 2,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 5.0,
+                "success_pct": 34.8
+              },
+              {
+                "rank": 3,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 3.9,
+                "success_pct": 27.1
+              },
+              {
+                "rank": 4,
+                "play": "Punt",
+                "win_prob_added_pct": 3.4,
+                "success_pct": null
+              },
+              {
+                "rank": 5,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 3.2,
+                "success_pct": 23.8
+              },
+              {
+                "rank": 6,
+                "play": "Pass short left",
+                "win_prob_added_pct": 3.1,
+                "success_pct": 26.7
+              },
+              {
+                "rank": 7,
+                "play": "Pass short right",
+                "win_prob_added_pct": 3.0,
+                "success_pct": 25.3
+              },
+              {
+                "rank": 8,
+                "play": "Run right",
+                "win_prob_added_pct": 2.7,
+                "success_pct": 20.6
+              },
+              {
+                "rank": 9,
+                "play": "Field goal",
+                "win_prob_added_pct": 2.1,
+                "success_pct": 51.2
+              },
+              {
+                "rank": 10,
+                "play": "Run left",
+                "win_prob_added_pct": 1.4,
+                "success_pct": 15.0
+              },
+              {
+                "rank": 11,
+                "play": "Run middle",
+                "win_prob_added_pct": 0.8,
+                "success_pct": 13.7
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.147,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "score_diff": -4,
+        "down": 4,
+        "distance": 10,
+        "field_side": "opp",
+        "yard_line": 40,
+        "quarter": 3,
+        "clock": "10:12"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": false,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": false,
+      "gold_top": "run_right",
+      "grounded": false,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-03",
+      "kind": "situational",
+      "text": "up 7, 4th and inches at our own 35, 2:50 left in the first",
+      "gold": {
+        "down": 4,
+        "distance": 1,
+        "field_side": "own",
+        "yard_line": 35,
+        "quarter": 1,
+        "clock": "2:50",
+        "score_diff": 7
+      },
+      "expect": "go",
+      "answer": "Our win chance is 71.9% right now. Pass deep middle adds the most, at +1.2%. A pass gains a first down or scores 68.8% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 4,
+            "distance": 1,
+            "field_side": "own",
+            "yard_line": 35,
+            "quarter": 1,
+            "clock": "2:50",
+            "score_diff": 7
+          },
+          "result": {
+            "situation": "4th and 1 from our own 35, 2:50 left in Q1, offense up 7",
+            "win_prob_now_pct": 71.9,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 1.2,
+                "success_pct": 68.8
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 1.1,
+                "success_pct": 75.6
+              },
+              {
+                "rank": 3,
+                "play": "Run right",
+                "win_prob_added_pct": 0.9,
+                "success_pct": 74.8
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 1.2,
+                "success_pct": 68.8
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 1.1,
+                "success_pct": 75.6
+              },
+              {
+                "rank": 3,
+                "play": "Run right",
+                "win_prob_added_pct": 0.9,
+                "success_pct": 74.8
+              },
+              {
+                "rank": 4,
+                "play": "Run middle",
+                "win_prob_added_pct": 0.5,
+                "success_pct": 73.9
+              },
+              {
+                "rank": 5,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -0.5,
+                "success_pct": 63.2
+              },
+              {
+                "rank": 6,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.6,
+                "success_pct": 62.4
+              },
+              {
+                "rank": 7,
+                "play": "Pass short right",
+                "win_prob_added_pct": -0.7,
+                "success_pct": 61.1
+              },
+              {
+                "rank": 8,
+                "play": "Punt",
+                "win_prob_added_pct": -0.9,
+                "success_pct": null
+              },
+              {
+                "rank": 9,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -4.8,
+                "success_pct": 29.8
+              },
+              {
+                "rank": 10,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -5.2,
+                "success_pct": 26.7
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 8.944,
+      "max_steps_hit": false,
+      "top_play": "Pass deep middle",
+      "tool_called": true,
+      "first_args": {
+        "down": 4,
+        "distance": 1,
+        "field_side": "own",
+        "yard_line": 35,
+        "quarter": 1,
+        "clock": "2:50",
+        "score_diff": 7
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-04",
+      "kind": "situational",
+      "text": "4th and 2 at our 35, tie game, 6:40 in the 2nd",
+      "gold": {
+        "down": 4,
+        "distance": 2,
+        "field_side": "own",
+        "yard_line": 35,
+        "quarter": 2,
+        "clock": "6:40",
+        "score_diff": 0
+      },
+      "expect": "go",
+      "answer": "Assuming a tied game: Pass deep right ranks first. It adds +9.6% to our win chance, which sits at 45.7% right now. A pass gains a first down or scores 68.9% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "quarter": 2,
+            "clock": "6:40",
+            "score_diff": 0,
+            "down": 4,
+            "distance": 2,
+            "field_side": "own",
+            "yard_line": 35
+          },
+          "result": {
+            "situation": "4th and 2 from our own 35, 6:40 left in Q2, tied",
+            "win_prob_now_pct": 45.7,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 9.6,
+                "success_pct": 68.9
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 6.3,
+                "success_pct": 66.9
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 5.8,
+                "success_pct": 63.4
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 9.6,
+                "success_pct": 68.9
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 6.3,
+                "success_pct": 66.9
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 5.8,
+                "success_pct": 63.4
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": 5.8,
+                "success_pct": 64.7
+              },
+              {
+                "rank": 5,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 5.7,
+                "success_pct": 59.1
+              },
+              {
+                "rank": 6,
+                "play": "Pass short left",
+                "win_prob_added_pct": 4.7,
+                "success_pct": 59.8
+              },
+              {
+                "rank": 7,
+                "play": "Pass short right",
+                "win_prob_added_pct": 4.7,
+                "success_pct": 58.8
+              },
+              {
+                "rank": 8,
+                "play": "Run middle",
+                "win_prob_added_pct": 3.4,
+                "success_pct": 52.7
+              },
+              {
+                "rank": 9,
+                "play": "Punt",
+                "win_prob_added_pct": 1.4,
+                "success_pct": null
+              },
+              {
+                "rank": 10,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 0.3,
+                "success_pct": 31.5
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.35,
+      "max_steps_hit": false,
+      "top_play": "Pass deep right",
+      "tool_called": true,
+      "first_args": {
+        "quarter": 2,
+        "clock": "6:40",
+        "score_diff": 0,
+        "down": 4,
+        "distance": 2,
+        "field_side": "own",
+        "yard_line": 35
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_right",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-05",
+      "kind": "situational",
+      "text": "down 3, 4th and 2 at their 45, 11 minutes left in the 3rd quarter",
+      "gold": {
+        "down": 4,
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 45,
+        "quarter": 3,
+        "clock": "11:00",
+        "score_diff": -3
+      },
+      "expect": "go",
+      "answer": "Assuming a tied game: Call: Pass short left. Win probability added is +6.3%, and our current win probability is 49.4%. A pass gains a first down or scores 69.9% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "yard_line": 45,
+            "quarter": 3,
+            "clock": "11:00",
+            "score_diff": 0,
+            "down": 4,
+            "distance": 2,
+            "field_side": "opp"
+          },
+          "result": {
+            "situation": "4th and 2 from the opponent's 45, 11:00 left in Q3, tied",
+            "win_prob_now_pct": 49.4,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass short left",
+                "win_prob_added_pct": 6.3,
+                "success_pct": 69.9
+              },
+              {
+                "rank": 2,
+                "play": "Run right",
+                "win_prob_added_pct": 4.4,
+                "success_pct": 65.1
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 4.3,
+                "success_pct": 61.9
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass short left",
+                "win_prob_added_pct": 6.3,
+                "success_pct": 69.9
+              },
+              {
+                "rank": 2,
+                "play": "Run right",
+                "win_prob_added_pct": 4.4,
+                "success_pct": 65.1
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 4.3,
+                "success_pct": 61.9
+              },
+              {
+                "rank": 4,
+                "play": "Run left",
+                "win_prob_added_pct": 3.9,
+                "success_pct": 62.2
+              },
+              {
+                "rank": 5,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 3.8,
+                "success_pct": 51.3
+              },
+              {
+                "rank": 6,
+                "play": "Pass short right",
+                "win_prob_added_pct": 3.8,
+                "success_pct": 59.8
+              },
+              {
+                "rank": 7,
+                "play": "Run middle",
+                "win_prob_added_pct": 1.9,
+                "success_pct": 52.0
+              },
+              {
+                "rank": 8,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -0.8,
+                "success_pct": 30.0
+              },
+              {
+                "rank": 9,
+                "play": "Punt",
+                "win_prob_added_pct": -1.2,
+                "success_pct": null
+              },
+              {
+                "rank": 10,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -1.3,
+                "success_pct": 27.7
+              },
+              {
+                "rank": 11,
+                "play": "Field goal",
+                "win_prob_added_pct": -3.0,
+                "success_pct": 37.3
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.299,
+      "max_steps_hit": false,
+      "top_play": "Pass short left",
+      "tool_called": true,
+      "first_args": {
+        "yard_line": 45,
+        "quarter": 3,
+        "clock": "11:00",
+        "score_diff": 0,
+        "down": 4,
+        "distance": 2,
+        "field_side": "opp"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": false
+      },
+      "exact": false,
+      "gold_top": "pass_short_left",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-06",
+      "kind": "situational",
+      "text": "4th and 3 at their 40, up 3, 9:05 left in the first",
+      "gold": {
+        "down": 4,
+        "distance": 3,
+        "field_side": "opp",
+        "yard_line": 40,
+        "quarter": 1,
+        "clock": "9:05",
+        "score_diff": 3
+      },
+      "expect": "go",
+      "answer": "Call: Pass short middle. Win probability added is +0.1%, and our current win probability is 63.1%. A pass gains a first down or scores 63.1% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "score_diff": 3,
+            "down": 4,
+            "distance": 3,
+            "field_side": "opp",
+            "yard_line": 40,
+            "quarter": 1,
+            "clock": "9:05"
+          },
+          "result": {
+            "situation": "4th and 3 from the opponent's 40, 9:05 left in Q1, offense up 3",
+            "win_prob_now_pct": 63.1,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 0.1,
+                "success_pct": 63.1
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.3,
+                "success_pct": 59.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass short right",
+                "win_prob_added_pct": -1.7,
+                "success_pct": 54.8
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 0.1,
+                "success_pct": 63.1
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -0.3,
+                "success_pct": 59.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass short right",
+                "win_prob_added_pct": -1.7,
+                "success_pct": 54.8
+              },
+              {
+                "rank": 4,
+                "play": "Run right",
+                "win_prob_added_pct": -2.0,
+                "success_pct": 53.6
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": -2.3,
+                "success_pct": 51.3
+              },
+              {
+                "rank": 6,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -2.8,
+                "success_pct": 38.7
+              },
+              {
+                "rank": 7,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -3.8,
+                "success_pct": 33.8
+              },
+              {
+                "rank": 8,
+                "play": "Run middle",
+                "win_prob_added_pct": -4.2,
+                "success_pct": 40.2
+              },
+              {
+                "rank": 9,
+                "play": "Punt",
+                "win_prob_added_pct": -4.8,
+                "success_pct": null
+              },
+              {
+                "rank": 10,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -5.5,
+                "success_pct": 25.8
+              },
+              {
+                "rank": 11,
+                "play": "Field goal",
+                "win_prob_added_pct": -5.9,
+                "success_pct": 51.2
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.099,
+      "max_steps_hit": false,
+      "top_play": "Pass short middle",
+      "tool_called": true,
+      "first_args": {
+        "score_diff": 3,
+        "down": 4,
+        "distance": 3,
+        "field_side": "opp",
+        "yard_line": 40,
+        "quarter": 1,
+        "clock": "9:05"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_short_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-07",
+      "kind": "situational",
+      "text": "were tied, 4th and 4 at the 37, their side, 3:15 in the 3rd",
+      "gold": {
+        "down": 4,
+        "distance": 4,
+        "field_side": "opp",
+        "yard_line": 37,
+        "quarter": 3,
+        "clock": "3:15",
+        "score_diff": 0
+      },
+      "expect": "go",
+      "answer": "Assuming a tied game: Pass short middle ranks first. It adds +1.9% to our win chance, which sits at 52.8% right now. A pass gains a first down or scores 55.6% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "distance": 4,
+            "field_side": "opp",
+            "yard_line": 37,
+            "quarter": 3,
+            "clock": "3:15",
+            "score_diff": 0,
+            "down": 4
+          },
+          "result": {
+            "situation": "4th and 4 from the opponent's 37, 3:15 left in Q3, tied",
+            "win_prob_now_pct": 52.8,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 1.9,
+                "success_pct": 55.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": 1.5,
+                "success_pct": 54.6
+              },
+              {
+                "rank": 3,
+                "play": "Run right",
+                "win_prob_added_pct": -0.3,
+                "success_pct": 45.7
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 1.9,
+                "success_pct": 55.6
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": 1.5,
+                "success_pct": 54.6
+              },
+              {
+                "rank": 3,
+                "play": "Run right",
+                "win_prob_added_pct": -0.3,
+                "success_pct": 45.7
+              },
+              {
+                "rank": 4,
+                "play": "Pass short right",
+                "win_prob_added_pct": -0.4,
+                "success_pct": 47.2
+              },
+              {
+                "rank": 5,
+                "play": "Run left",
+                "win_prob_added_pct": -0.8,
+                "success_pct": 43.7
+              },
+              {
+                "rank": 6,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": -2.2,
+                "success_pct": 35.4
+              },
+              {
+                "rank": 7,
+                "play": "Run middle",
+                "win_prob_added_pct": -3.3,
+                "success_pct": 32.7
+              },
+              {
+                "rank": 8,
+                "play": "Field goal",
+                "win_prob_added_pct": -3.4,
+                "success_pct": 59.6
+              },
+              {
+                "rank": 9,
+                "play": "Pass deep left",
+                "win_prob_added_pct": -3.6,
+                "success_pct": 29.7
+              },
+              {
+                "rank": 10,
+                "play": "Punt",
+                "win_prob_added_pct": -3.9,
+                "success_pct": null
+              },
+              {
+                "rank": 11,
+                "play": "Pass deep right",
+                "win_prob_added_pct": -4.3,
+                "success_pct": 26.9
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.337,
+      "max_steps_hit": false,
+      "top_play": "Pass short middle",
+      "tool_called": true,
+      "first_args": {
+        "distance": 4,
+        "field_side": "opp",
+        "yard_line": 37,
+        "quarter": 3,
+        "clock": "3:15",
+        "score_diff": 0,
+        "down": 4
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_short_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-08",
+      "kind": "situational",
+      "text": "4th and 5 from their 35, down 6 with 12 min left in the 4th. kick it or go?",
+      "gold": {
+        "down": 4,
+        "distance": 5,
+        "field_side": "opp",
+        "yard_line": 35,
+        "quarter": 4,
+        "clock": "12:00",
+        "score_diff": -6
+      },
+      "expect": "go",
+      "answer": "Call: Pass deep left. Win probability added is +5.1%, and our current win probability is 21.7%. A pass gains a first down or scores 43.2% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "down": 4,
+            "distance": 5,
+            "field_side": "opp",
+            "yard_line": 35,
+            "quarter": 4,
+            "clock": "12:00",
+            "score_diff": -6
+          },
+          "result": {
+            "situation": "4th and 5 from the opponent's 35, 12:00 left in Q4, offense down 6",
+            "win_prob_now_pct": 21.7,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 5.1,
+                "success_pct": 43.2
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 3.5,
+                "success_pct": 37.3
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 3.2,
+                "success_pct": 51.7
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass deep left",
+                "win_prob_added_pct": 5.1,
+                "success_pct": 43.2
+              },
+              {
+                "rank": 2,
+                "play": "Pass deep middle",
+                "win_prob_added_pct": 3.5,
+                "success_pct": 37.3
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 3.2,
+                "success_pct": 51.7
+              },
+              {
+                "rank": 4,
+                "play": "Pass short left",
+                "win_prob_added_pct": 2.1,
+                "success_pct": 47.5
+              },
+              {
+                "rank": 5,
+                "play": "Field goal",
+                "win_prob_added_pct": 2.0,
+                "success_pct": 64.9
+              },
+              {
+                "rank": 6,
+                "play": "Pass deep right",
+                "win_prob_added_pct": 2.0,
+                "success_pct": 30.3
+              },
+              {
+                "rank": 7,
+                "play": "Pass short right",
+                "win_prob_added_pct": 1.5,
+                "success_pct": 43.0
+              },
+              {
+                "rank": 8,
+                "play": "Run right",
+                "win_prob_added_pct": 1.5,
+                "success_pct": 42.5
+              },
+              {
+                "rank": 9,
+                "play": "Run left",
+                "win_prob_added_pct": 1.0,
+                "success_pct": 40.9
+              },
+              {
+                "rank": 10,
+                "play": "Run middle",
+                "win_prob_added_pct": -0.1,
+                "success_pct": 31.5
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 8.997,
+      "max_steps_hit": false,
+      "top_play": "Pass deep left",
+      "tool_called": true,
+      "first_args": {
+        "down": 4,
+        "distance": 5,
+        "field_side": "opp",
+        "yard_line": 35,
+        "quarter": 4,
+        "clock": "12:00",
+        "score_diff": -6
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_deep_left",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-09",
+      "kind": "situational",
+      "text": "4th and goal at the 1, down 3, 6 min left in the game",
+      "gold": {
+        "down": 4,
+        "distance": 1,
+        "field_side": "opp",
+        "yard_line": 1,
+        "quarter": 4,
+        "clock": "6:00",
+        "score_diff": -3
+      },
+      "expect": "go",
+      "answer": "Our win chance is 43.8% right now. Run middle adds the most, at +16.1%. From the 1, a run converts 59.9% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "field_side": "opp",
+            "yard_line": 1,
+            "quarter": 4,
+            "clock": "0:06",
+            "score_diff": -3,
+            "down": 4,
+            "distance": 1
+          },
+          "result": {
+            "situation": "4th and goal from the opponent's 1, 0:06 left in Q4, offense down 3",
+            "win_prob_now_pct": 43.8,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Run middle",
+                "win_prob_added_pct": 16.1,
+                "success_pct": 59.9
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 15.7,
+                "success_pct": 59.5
+              },
+              {
+                "rank": 3,
+                "play": "Run right",
+                "win_prob_added_pct": 15.5,
+                "success_pct": 59.4
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Run middle",
+                "win_prob_added_pct": 16.1,
+                "success_pct": 59.9
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 15.7,
+                "success_pct": 59.5
+              },
+              {
+                "rank": 3,
+                "play": "Run right",
+                "win_prob_added_pct": 15.5,
+                "success_pct": 59.4
+              },
+              {
+                "rank": 4,
+                "play": "Pass short left",
+                "win_prob_added_pct": 11.5,
+                "success_pct": 55.3
+              },
+              {
+                "rank": 5,
+                "play": "Pass short right",
+                "win_prob_added_pct": 10.5,
+                "success_pct": 54.3
+              },
+              {
+                "rank": 6,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 10.3,
+                "success_pct": 54.1
+              },
+              {
+                "rank": 7,
+                "play": "Field goal",
+                "win_prob_added_pct": 5.6,
+                "success_pct": 98.9
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 8.848,
+      "max_steps_hit": false,
+      "top_play": "Run middle",
+      "tool_called": true,
+      "first_args": {
+        "field_side": "opp",
+        "yard_line": 1,
+        "quarter": 4,
+        "clock": "0:06",
+        "score_diff": -3,
+        "down": 4,
+        "distance": 1
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": false,
+        "score_diff": true
+      },
+      "exact": false,
+      "gold_top": "run_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-10",
+      "kind": "situational",
+      "text": "tie game 4th and goal from the 3, 5:30 left in the half",
+      "gold": {
+        "down": 4,
+        "distance": 3,
+        "field_side": "opp",
+        "yard_line": 3,
+        "quarter": 2,
+        "clock": "5:30",
+        "score_diff": 0
+      },
+      "expect": "go",
+      "answer": "Assuming a tied game, 5:30 left in the 2nd quarter: Pass short middle ranks first. It adds +1.4% to our win chance, which sits at 57.3% right now. From the 3, a pass converts 47.3% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "quarter": 2,
+            "clock": "5:30",
+            "score_diff": 0,
+            "down": 4,
+            "distance": 3,
+            "field_side": "opp",
+            "yard_line": 3
+          },
+          "result": {
+            "situation": "4th and goal from the opponent's 3, 5:30 left in Q2, tied",
+            "win_prob_now_pct": 57.3,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 1.4,
+                "success_pct": 47.3
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 1.2,
+                "success_pct": 45.5
+              },
+              {
+                "rank": 3,
+                "play": "Pass short left",
+                "win_prob_added_pct": 0.7,
+                "success_pct": 43.6
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Pass short middle",
+                "win_prob_added_pct": 1.4,
+                "success_pct": 47.3
+              },
+              {
+                "rank": 2,
+                "play": "Run left",
+                "win_prob_added_pct": 1.2,
+                "success_pct": 45.5
+              },
+              {
+                "rank": 3,
+                "play": "Pass short left",
+                "win_prob_added_pct": 0.7,
+                "success_pct": 43.6
+              },
+              {
+                "rank": 4,
+                "play": "Pass short right",
+                "win_prob_added_pct": 0.2,
+                "success_pct": 40.4
+              },
+              {
+                "rank": 5,
+                "play": "Run right",
+                "win_prob_added_pct": -0.6,
+                "success_pct": 34.4
+              },
+              {
+                "rank": 6,
+                "play": "Run middle",
+                "win_prob_added_pct": -1.2,
+                "success_pct": 30.7
+              },
+              {
+                "rank": 7,
+                "play": "Field goal",
+                "win_prob_added_pct": -1.6,
+                "success_pct": 98.6
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 9.596,
+      "max_steps_hit": false,
+      "top_play": "Pass short middle",
+      "tool_called": true,
+      "first_args": {
+        "quarter": 2,
+        "clock": "5:30",
+        "score_diff": 0,
+        "down": 4,
+        "distance": 3,
+        "field_side": "opp",
+        "yard_line": 3
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "pass_short_middle",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    },
+    {
+      "id": "rule-11",
+      "kind": "situational",
+      "text": "up 10, 4th & goal at the 2, 7 min left in the 3rd",
+      "gold": {
+        "down": 4,
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 2,
+        "quarter": 3,
+        "clock": "7:00",
+        "score_diff": 10
+      },
+      "expect": "go",
+      "answer": "Our win chance is 90.9% right now. Run left adds the most, at -1.5%. From the 2, a run converts 51.8% of the time.",
+      "tool_calls": [
+        {
+          "name": "recommend_play",
+          "args": {
+            "score_diff": 10,
+            "down": 4,
+            "distance": 2,
+            "field_side": "opp",
+            "yard_line": 2,
+            "quarter": 3,
+            "clock": "7:00"
+          },
+          "result": {
+            "situation": "4th and goal from the opponent's 2, 7:00 left in Q3, offense up 10",
+            "win_prob_now_pct": 90.9,
+            "top_3": [
+              {
+                "rank": 1,
+                "play": "Run left",
+                "win_prob_added_pct": -1.5,
+                "success_pct": 51.8
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -1.6,
+                "success_pct": 50.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -1.7,
+                "success_pct": 49.2
+              }
+            ],
+            "ranking": [
+              {
+                "rank": 1,
+                "play": "Run left",
+                "win_prob_added_pct": -1.5,
+                "success_pct": 51.8
+              },
+              {
+                "rank": 2,
+                "play": "Pass short left",
+                "win_prob_added_pct": -1.6,
+                "success_pct": 50.4
+              },
+              {
+                "rank": 3,
+                "play": "Pass short middle",
+                "win_prob_added_pct": -1.7,
+                "success_pct": 49.2
+              },
+              {
+                "rank": 4,
+                "play": "Pass short right",
+                "win_prob_added_pct": -1.9,
+                "success_pct": 47.6
+              },
+              {
+                "rank": 5,
+                "play": "Run right",
+                "win_prob_added_pct": -2.0,
+                "success_pct": 46.0
+              },
+              {
+                "rank": 6,
+                "play": "Run middle",
+                "win_prob_added_pct": -2.1,
+                "success_pct": 44.3
+              },
+              {
+                "rank": 7,
+                "play": "Field goal",
+                "win_prob_added_pct": -2.5,
+                "success_pct": 98.7
+              }
+            ]
+          }
+        }
+      ],
+      "steps": 2,
+      "latency_s": 8.735,
+      "max_steps_hit": false,
+      "top_play": "Run left",
+      "tool_called": true,
+      "first_args": {
+        "score_diff": 10,
+        "down": 4,
+        "distance": 2,
+        "field_side": "opp",
+        "yard_line": 2,
+        "quarter": 3,
+        "clock": "7:00"
+      },
+      "arg_matches": {
+        "down": true,
+        "distance": true,
+        "field_side": true,
+        "yard_line": true,
+        "quarter": true,
+        "clock": true,
+        "score_diff": true
+      },
+      "exact": true,
+      "gold_top": "run_left",
+      "grounded": true,
+      "abstained": false,
+      "asked_question": false
+    }
+  ]
+}
