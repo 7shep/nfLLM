@@ -130,6 +130,10 @@ def _state(s):
                          s["score_diff"], s["timeouts"], s["opp_timeouts"])
 
 
+def _unit(n, word):
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
 def describe(s):
     """Plain-words echo of the situation, so the model can check the conversion."""
     if s["yardline_100"] > 50:
@@ -144,7 +148,12 @@ def describe(s):
     qtr = "overtime" if s["quarter"] == 5 else f"Q{s['quarter']}"
     d = s["score_diff"]
     score = "tied" if d == 0 else (f"offense up {d}" if d > 0 else f"offense down {-d}")
-    return f"{dd} from {spot}, {s['clock']} left in {qtr}, {score}"
+    tos = []
+    if s["timeouts"] != 3:
+        tos.append(f"offense has {_unit(s['timeouts'], 'timeout')}")
+    if s["opp_timeouts"] != 3:
+        tos.append(f"defense has {_unit(s['opp_timeouts'], 'timeout')}")
+    return f"{dd} from {spot}, {s['clock']} left in {qtr}, {score}" + "".join(f", {t}" for t in tos)
 
 
 def _recommend(s):

@@ -67,7 +67,8 @@ def is_grounded(answer, top):
 
 def gold_top_action(gold):
     state = fb.make_state(gold["down"], gold["distance"], to_yardline_100(gold["field_side"], gold["yard_line"]),
-                          gold["clock"], gold["quarter"], gold["score_diff"])
+                          gold["clock"], gold["quarter"], gold["score_diff"],
+                          gold.get("timeouts", 3), gold.get("opp_timeouts", 3))
     return fb.recommend(state)[0]["action"]
 
 
@@ -90,6 +91,9 @@ def arg_matches(args, gold):
             out[k] = bool(valid and to_yardline_100(v, yl) == to_yardline_100(gold[k], gold["yard_line"]))
         else:
             out[k] = v == gold[k]
+    for k in ("timeouts", "opp_timeouts"):  # scored only when the case states them
+        if k in gold:
+            out[k] = args.get(k) == gold[k]
     return out
 
 

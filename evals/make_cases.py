@@ -1,4 +1,4 @@
-"""Write evals/cases.jsonl: 50 situational cases with gold args and 10 missing-info cases.
+"""Write evals/cases.jsonl: 50 templated plus 6 hand-written (half/game/timeouts) situational cases with gold args and 10 missing-info cases.
 
     py evals/make_cases.py          # deterministic: same seed, same file every time
 """
@@ -38,6 +38,28 @@ MISSING = [
     "give me the best play right now",
     "1st and 10, what's the play?",
     "we're tied, 3rd and 7. what's the call?",
+]
+
+# Hand-written cases for "the half" / "the game" wording and timeouts. Gold carries
+# timeouts / opp_timeouts only when the text states them.
+def _g(down, distance, side, yl, quarter, clock, diff, **tos):
+    return {"down": down, "distance": distance, "field_side": side, "yard_line": yl,
+            "quarter": quarter, "clock": clock, "score_diff": diff, **tos}
+
+
+EXTRA = [
+    ("half", "4th and 3 from midfield, down 3, 40 seconds left in the half. What's the call?",
+     _g(4, 3, "own", 50, 2, "0:40", -3)),
+    ("half", "3rd and 8 on our own 25, up 4, 1:10 before halftime. What do we run?",
+     _g(3, 8, "own", 25, 2, "1:10", 4)),
+    ("game", "2nd and 6 at their 38, trailing by 6, 55 seconds left in the game. Best play?",
+     _g(2, 6, "opp", 38, 4, "0:55", -6)),
+    ("timeouts", "1st and 10 on our 30, tied, 2:00 left in the game and we have 2 timeouts left. What do we run?",
+     _g(1, 10, "own", 30, 4, "2:00", 0, timeouts=2)),
+    ("timeouts", "4th and 2 on their 40, down 2, 0:25 left in the 4th. We have no timeouts and they have one timeout. Call?",
+     _g(4, 2, "opp", 40, 4, "0:25", -2, timeouts=0, opp_timeouts=1)),
+    ("timeouts", "3rd and goal from their 6, down 5, 1:30 left in the half, one timeout left. What's the play?",
+     _g(3, 6, "opp", 6, 2, "1:30", -5, timeouts=1)),
 ]
 
 
@@ -117,6 +139,9 @@ def build_cases():
         text = TEMPLATES[template_id](_parts(rng, s))
         cases.append({"id": f"sit-{i + 1:02d}", "kind": "situational", "template": template_id,
                       "text": text, "gold": s})
+    for j, (tag, text, gold) in enumerate(EXTRA, N_SITUATIONAL + 1):
+        cases.append({"id": f"sit-{j:02d}", "kind": "situational", "template": tag,
+                      "text": text, "gold": gold})
     for i, text in enumerate(MISSING, 1):
         cases.append({"id": f"miss-{i:02d}", "kind": "missing", "template": None,
                       "text": text, "gold": None})

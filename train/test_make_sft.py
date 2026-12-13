@@ -203,6 +203,54 @@ class Grounding(unittest.TestCase):
         self.assertGreater(checked, 0)
 
 
+class LooseTimeAndTimeouts(unittest.TestCase):
+    HALF = re.compile(r"\b(?:in|before|until) (?:the (?:first )?half|halftime)\b", re.I)
+    GAME = re.compile(r"\bin the game\b|\bin regulation\b", re.I)
+    WORD = {"no": 0, "one": 1, "two": 2, "three": 3}
+
+    def user_calls(self):
+        for ex in examples():
+            msgs = ex["messages"]
+            last = user_turn_last_call(msgs)
+            for i, m in enumerate(msgs):
+                if m["role"] == "user" and last[i] is not None:
+                    yield ex, m["content"], last[i]
+
+    def test_half_phrasing_is_quarter_2(self):
+        n = 0
+        for ex, text, args in self.user_calls():
+            if self.HALF.search(text):
+                self.assertEqual(args["quarter"], 2, ex["id"])
+                n += 1
+        self.assertGreater(n, 0)
+
+    def test_game_phrasing_is_quarter_4(self):
+        n = 0
+        for ex, text, args in self.user_calls():
+            if self.GAME.search(text):
+                self.assertEqual(args["quarter"], 4, ex["id"])
+                n += 1
+        self.assertGreater(n, 0)
+
+    def test_timeouts_text_and_args_agree(self):
+        mentioned = omitted = 0
+        for ex, text, args in self.user_calls():
+            want = {}
+            for sent in re.split(r"(?<=[.?!])\s+", text):
+                if "timeout" not in sent.lower():
+                    continue
+                num = re.search(r"\b(one|two|three|\d)\b", sent, re.I)
+                val = 0 if re.search(r"\bno timeouts|out of timeouts", sent, re.I) else \
+                    self.WORD.get(num.group(1).lower()) if num and not num.group(1).isdigit() else int(num.group(1))
+                want["opp_timeouts" if re.search(r"\bthey\b", sent, re.I) else "timeouts"] = val
+            got = {k: args[k] for k in ("timeouts", "opp_timeouts") if k in args}
+            self.assertEqual(got, want, f"{ex['id']}: {text!r}")
+            mentioned += bool(want)
+            omitted += not want
+        self.assertGreater(mentioned, 0)
+        self.assertGreater(omitted, 3 * mentioned)  # most chats omit timeouts
+
+
 class Leakage(unittest.TestCase):
     def test_no_eval_gold_text_or_wording(self):
         self.assertEqual(make_sft.leakage_violations(examples()), [])

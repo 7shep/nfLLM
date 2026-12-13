@@ -517,8 +517,9 @@ def main():
     a.add_argument("--clock", required=True, help="time left in quarter, m:ss")
     a.add_argument("--qtr", type=int, required=True)
     a.add_argument("--diff", type=int, required=True, help="offense score minus defense score")
-    a.add_argument("--timeouts", type=int, default=3)
-    a.add_argument("--opp-timeouts", type=int, default=3)
+    a.add_argument("--timeouts", type=int, default=3, choices=range(4), help="offense timeouts left, 0-3")
+    a.add_argument("--opp-timeouts", "--def-timeouts", dest="opp_timeouts", type=int, default=3,
+                   choices=range(4), help="defense timeouts left, 0-3")
     args = parser.parse_args()
     if args.cmd == "download":
         download()

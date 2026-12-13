@@ -133,9 +133,9 @@ class CaseGeneration(unittest.TestCase):
     def test_counts_and_kinds(self):
         cases = make_cases.build_cases()
         kinds = [c["kind"] for c in cases]
-        self.assertEqual(kinds.count("situational"), 50)
+        self.assertEqual(kinds.count("situational"), 56)  # 50 templated + 6 half/game/timeouts
         self.assertEqual(kinds.count("missing"), 10)
-        self.assertEqual(len({c["id"] for c in cases}), 60)
+        self.assertEqual(len({c["id"] for c in cases}), 66)
 
     def test_situational_gold_is_consistent_with_text(self):
         for c in make_cases.build_cases():

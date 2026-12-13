@@ -12,7 +12,7 @@ Standard library plus pandas, pyarrow, scikit-learn and numpy.
     py fb.py ask --down 4 --togo 3 --yardline 3 --clock 0:45 --qtr 4 --diff -4
 
 `--yardline` is yards from the opponent's end zone (yardline_100). `--diff` is offense
-score minus defense score. `--timeouts` / `--opp-timeouts` default to 3.
+score minus defense score. `--timeouts` / `--opp-timeouts` (alias `--def-timeouts`) are timeouts left, 0-3, default 3.
 
 Tests (the model tests are skipped with a message if `models\models.pkl` is missing):
 
@@ -93,7 +93,10 @@ chooses arguments and writes the answer; `fb.py` does all the football.
 - `tools.py` defines `recommend_play` and `win_probability` as JSON-schema tools (Ollama's
   OpenAI-style format). `call_tool()` validates every argument (types, ranges, the `own`/`opp`
   enum, `M:SS` clock, distance no longer than the yards to the goal line) and returns
-  `{"error": ...}` instead of raising. Field position converts to yardline_100 as
+  `{"error": ...}` instead of raising. Optional `timeouts` / `opp_timeouts` (0-3, default 3)
+  are echoed in `situation` only when not 3. "Left in the half" means quarter 2 and "left in the
+  game" means quarter 4 (rules in `prompts.py`; the SFT generator mixes in that phrasing and
+  some timeouts mentions). Field position converts to yardline_100 as
   `own X -> 100 - X`, `opp X -> X`, and the 50 stays 50.
 - `harness.py` runs the loop over Ollama `/api/chat` with urllib (no framework). It runs up to
   `max_steps` model calls and returns the answer, the messages and a trace (tool calls with args
@@ -108,7 +111,8 @@ or `qwen3:8b`. Models load on first use, so the first call is slow.
 Evals (`evals/`):
 
 - `make_cases.py` writes `evals/cases.jsonl` deterministically (seed fixed): 50 situational
-  questions from 10 phrasing templates with gold arguments, and 10 missing-info questions whose
+  questions from 10 phrasing templates with gold arguments, 6 hand-written cases for half/game
+  wording and timeouts (`sit-51`..`sit-56`; timeouts are scored only where the case states them), and 10 missing-info questions whose
   gold behaviour is to ask a question and make no tool call.
 - `run_eval.py --model M [--limit N]` runs the cases through the harness and writes
   `evals/results/<model>.json` (per-case results and summary), then prints a table. Metrics:

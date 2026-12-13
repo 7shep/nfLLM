@@ -68,6 +68,15 @@ class RecommendScenarios(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_MODELS, SKIP_MSG)
+class Timeouts(unittest.TestCase):
+    def test_no_timeouts_lowers_wp_late_when_trailing(self):
+        # Q4 0:40, down 3 at midfield: the clock is the trailing offense's enemy, timeouts stop it.
+        p0 = fb.wp(fb.make_state(1, 10, 50, "0:40", 4, -3, timeouts=0))
+        p3 = fb.wp(fb.make_state(1, 10, 50, "0:40", 4, -3, timeouts=3))
+        self.assertLess(p0, p3, (p0, p3))
+
+
+@unittest.skipUnless(HAVE_MODELS, SKIP_MSG)
 class RecommendShape(unittest.TestCase):
     def test_sorted_best_first_with_keys(self):
         recs = fb.recommend(fb.make_state(1, 10, 25, "12:00", 1, 0))

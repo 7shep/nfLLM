@@ -84,6 +84,12 @@ WP_ANS_TEMPLATES = [
     "From there, our chance to win is {p}%.",
     "The model puts our win chance at {p}% from this spot.",
 ]
+# Loose time wording: the clock is time left in the half (quarter 2) or the game (quarter 4).
+HALF_PHRASES = ["in the half", "before the half", "before halftime", "until halftime", "in the first half"]
+GAME_PHRASES = ["in the game", "in regulation"]
+LOOSE_SHARE = 0.25  # of chats whose template pairs clock and quarter and whose quarter is 2 or 4
+TIMEOUT_SHARE = 0.15  # of situational and winprob chats; the rest omit the timeouts args
+NUM_WORD = {1: "one", 2: "two", 3: "three"}
 MISSING_NAMES = {"down": "down", "distance": "yards to go", "field": "field position",
                  "score": "score", "time": "quarter and time left"}
 
@@ -204,29 +210,73 @@ def clock_phrase(rng, s):
     return rng.choice(opts)
 
 
-def quarter_phrase(rng, s):
+def quarter_phrase(rng, s, loose=False):
     q = s["quarter"]
+    if loose and q in (2, 4):
+        return rng.choice(HALF_PHRASES if q == 2 else GAME_PHRASES)
     if q == 5:
         return rng.choice(["in OT", "in overtime"])
     return rng.choice([f"in Q{q}", f"in the {ORD[q]} quarter", f"in the {ORD_WORD[q]} quarter"])
 
 
+def _loose(rng, s, template):
+    return s["quarter"] in (2, 4) and "{CLK} {QTR}" in template and rng.random() < LOOSE_SHARE
+
+
+def timeouts_text(rng, s):
+    """Sentences stating the timeouts in s (empty when the args are omitted)."""
+    out = []
+    n, o = s.get("timeouts"), s.get("opp_timeouts")
+    if n is not None:
+        opts = ["no timeouts left", "we have no timeouts", "we're out of timeouts"] if n == 0 else \
+            ["1 timeout left", "we have one timeout", "one timeout left"] if n == 1 else \
+            [f"{n} timeouts left", f"we have {NUM_WORD[n]} timeouts", f"{NUM_WORD[n]} timeouts left"]
+        out.append(_cap(rng.choice(opts)) + ".")
+    if o is not None:
+        opts = ["they have no timeouts", "they're out of timeouts"] if o == 0 else \
+            ["they have one timeout", "they have 1 timeout left"] if o == 1 else \
+            [f"they have {o} timeouts left", f"they have {NUM_WORD[o]} timeouts"]
+        out.append(_cap(rng.choice(opts)) + ".")
+    return " ".join(out)
+
+
+def with_timeouts(rng, s):
+    """Copy of s, sometimes with timeouts and/or opp_timeouts added (most chats omit them)."""
+    s = dict(s)
+    if rng.random() < TIMEOUT_SHARE:
+        who = rng.choice(["off", "off", "off", "both", "opp"])
+        if who != "opp":
+            s["timeouts"] = rng.choice([0, 0, 1, 1, 2, 2, 3])
+        if who != "off":
+            s["opp_timeouts"] = rng.choice([0, 1, 2, 2, 3])
+    return s
+
+
+def _finish(rng, s, text):
+    extra = timeouts_text(rng, s)
+    if not extra:
+        return text
+    return f"{extra} {text}" if rng.random() < 0.5 else f"{text} {extra}"
+
+
 def situational_text(rng, s, goal):
     head = goal_head(rng, s) if goal else plain_head(rng, s)
     avoid = "down" in head
-    sc, clk, qtr = score_phrase(rng, s, avoid), clock_phrase(rng, s), quarter_phrase(rng, s)
+    tpl = rng.choice(SIT_TEMPLATES)
+    sc, clk, qtr = score_phrase(rng, s, avoid), clock_phrase(rng, s), quarter_phrase(rng, s, _loose(rng, s, tpl))
     fill = {"HEAD": head, "HEAD_CAP": _cap(head), "SC": sc, "SC_CAP": _cap(sc),
             "CLK": clk, "CLK_CAP": _cap(clk), "QTR": qtr, "QTR_CAP": _cap(qtr),
             "ASK": rng.choice(SIT_ASKS)}
-    return rng.choice(SIT_TEMPLATES).format(**fill)
+    return _finish(rng, s, tpl.format(**fill))
 
 
 def winprob_text(rng, s, goal):
     head = goal_head(rng, s) if goal else plain_head(rng, s)
     avoid = "down" in head
+    tpl = rng.choice(WP_TEMPLATES)
     fill = {"HEAD": head, "HEAD_CAP": _cap(head), "SC": score_phrase(rng, s, avoid),
-            "CLK": clock_phrase(rng, s), "QTR": quarter_phrase(rng, s)}
-    return rng.choice(WP_TEMPLATES).format(**fill)
+            "CLK": clock_phrase(rng, s), "QTR": quarter_phrase(rng, s, _loose(rng, s, tpl))}
+    return _finish(rng, s, tpl.format(**fill))
 
 
 def missing_text(rng, s, missing):
@@ -496,7 +546,7 @@ def build(n=2000, seed=SEED):
                     s = _draw(lambda: goal_situation(rng, down, yl))
                 else:
                     s = _draw(lambda: random_situation(rng))
-                msgs = make_situational(rng, s, goal)
+                msgs = make_situational(rng, with_timeouts(rng, s), goal)
             elif kind == "winprob":
                 goal = rng.random() < 0.2
                 if goal:
@@ -504,7 +554,7 @@ def build(n=2000, seed=SEED):
                     s = _draw(lambda: goal_situation(rng, down, yl))
                 else:
                     s = _draw(lambda: random_situation(rng))
-                msgs = make_winprob(rng, s)
+                msgs = make_winprob(rng, with_timeouts(rng, s))
             elif kind == "missing":
                 s = _draw(lambda: random_situation(rng))
                 missing = _pick_missing(rng)
