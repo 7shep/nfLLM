@@ -250,7 +250,8 @@ def main():
     go = [r for r in rows if r.get("expect") == "go"]
     summary = summarize(rows, situational, missing, assume, go)
     os.makedirs(RESULTS_DIR, exist_ok=True)
-    path = os.path.join(RESULTS_DIR, f"{sanitize(args.model)}.json")
+    suffix = "" if os.path.abspath(args.cases) == os.path.abspath(CASES) else "_" + os.path.splitext(os.path.basename(args.cases))[0]
+    path = os.path.join(RESULTS_DIR, f"{sanitize(args.model)}{suffix}.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"model": args.model, "limit": args.limit, "cases_file": os.path.basename(args.cases),
                    "run_at": datetime.datetime.now().isoformat(timespec="seconds"),

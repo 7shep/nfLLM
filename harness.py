@@ -23,7 +23,7 @@ def chat(model, messages):
         "tools": TOOLS,
         "stream": False,
         # Greedy decoding so baseline numbers can be reproduced.
-        "options": {"temperature": 0},
+        "options": {"temperature": 0, "num_ctx": 8192},  # prompt+tools is ~2.5K tokens; pin ctx so every model sees all of it
     }
     if model.startswith("qwen3"):
         body["think"] = False  # qwen3 thinks by default; the answers here do not need it

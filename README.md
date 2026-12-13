@@ -133,26 +133,57 @@ Evals (`evals/`):
 
 Unit tests need no model: `py -m unittest test_harness -v`.
 
-### Baselines
+### Results: fine-tune vs base models
 
-Base models, no fine-tuning, 60 cases (50 situational, 10 missing-info), temperature 0.
-Results in `evals/results/`.
+`football-qwen3b` is Qwen2.5-3B-Instruct after QLoRA on 1,900 synthetic chats (`train/`), merged
+and imported to Ollama as Q4_K_M (`train/merge_lora.py`). All runs at temperature 0 with
+`num_ctx` 8192. Results in `evals/results/`.
 
-| Metric (60 cases) | qwen2.5:7b | qwen3:8b |
-|---|---|---|
-| tool_call_rate, situational | 100.0% | 100.0% |
-| arg accuracy, mean of 7 args | 97.1% | 98.0% |
-| exact match, all 7 args (first call) | 84.0% | 86.0% |
-| abstain_rate, missing-info (no tool call) | 50.0% | 90.0% |
-| grounded_rate, situational | 88.0% | 92.0% |
-| invalid_call_rate (tool calls that returned an error) | 5.5% (3 of 55) | 5.7% (3 of 53) |
-| mean latency per case | 7.7 s | 14.1 s |
+Main set (`evals/cases.jsonl`, 72 cases: 62 tool-scored incl. 6 assume, 10 missing-info):
+
+| Metric | football-qwen3b | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
+|---|---|---|---|---|
+| tool_call_rate | 100.0% | 100.0% | 100.0% | 100.0% |
+| arg accuracy, mean of 7 args | 95.6% | 96.1% | 94.0% | 97.2% |
+| exact match, all 7 args | 77.4% | 75.8% | 67.7% | 80.6% |
+| abstain_rate, missing-info | **100.0%** | 30.0% | 40.0% | 50.0% |
+| assume_stated | 16.7% | 16.7% | 83.3% | 100.0% |
+| grounded_rate | 83.9% | 85.5% | 77.4% | 91.9% |
+| invalid_call_rate | 39.8% | 11.0% | 19.2% | 11.1% |
+| mean latency | 6.5 s | 6.5 s | 8.7 s | 8.8 s |
+
+Real-question set (`evals/real_cases.jsonl`, 24 cases: 21 tool-scored incl. 7 assume, 3 missing-info):
+
+| Metric | football-qwen3b | qwen2.5:3b | qwen2.5:7b | qwen3:8b |
+|---|---|---|---|---|
+| tool_call_rate | 95.2% | 100.0% | 100.0% | 100.0% |
+| arg accuracy, mean of 7 args | 83.0% | 85.0% | 84.4% | 96.6% |
+| exact match, all 7 args | 33.3% | 38.1% | 42.9% | 76.2% |
+| abstain_rate, missing-info | 33.3% | 0.0% | 0.0% | 33.3% |
+| assume_stated | 28.6% | 14.3% | 85.7% | 100.0% |
+| go_rate, expect go | 91.7% | 91.7% | 100.0% | 100.0% |
+| grounded_rate | 57.1% | 42.9% | 57.1% | 81.0% |
+| invalid_call_rate | 64.4% | 63.4% | 40.7% | 8.7% |
+| mean latency | 7.9 s | 8.0 s | 9.2 s | 8.6 s |
+
+The main set has no go-for-it cases, so go_rate applies only to the real set.
+
+What the fine-tune changed (v1):
+
+- **Learned:** asking for missing down, distance or field position (abstain 30% to 100% on the
+  main set). This was the base 3B's biggest failure.
+- **Not learned:** the assume-defaults behaviour. It rarely opens with "Assuming..." and often
+  drops `score_diff`, `clock` or `quarter` instead of filling the defaults, so the tool rejects
+  the call and it retries (invalid calls 11% to 40% on the main set).
+- **Real phrasing:** no gain over the base 3B; qwen3:8b is far ahead.
+
+Earlier 60-case baselines (before assume cases and the `num_ctx` pin) are in git history.
 
 Exact match and grounding score only the first `recommend_play` call. Field position counts as
-correct when yardline_100 matches, so midfield passes either side. Single 60-case run each at
+correct when yardline_100 matches, so midfield passes either side. Single run per model and set at
 temperature 0, so treat differences of a few points as noise.
 
-Failure patterns seen in these runs:
+Failure patterns seen in the earlier 60-case base-model runs:
 
 - **Missing-info questions.** qwen2.5 called `recommend_play` on 5 of 10 questions that lacked
   down, distance or field position, and filled in made-up values. qwen3 abstained on 9 of 10.
