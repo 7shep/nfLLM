@@ -1,0 +1,238 @@
+"""Checks for train/make_sft.py. No model needed beyond tools.call_tool (which loads models/models.pkl).
+
+    .venv\\Scripts\\python -m unittest train.test_make_sft -v
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from prompts import SYSTEM_PROMPT  # noqa: E402
+from tools import TOOLS, call_tool  # noqa: E402
+from train import make_sft  # noqa: E402
+
+N_TEST = 300
+TARGET = dict(make_sft.KIND_WEIGHTS)
+
+
+def _all(n=N_TEST):
+    train, val = make_sft.build(n)
+    return train + val
+
+
+_CACHE = {}
+
+
+def examples():
+    if "all" not in _CACHE:
+        _CACHE["all"] = _all()
+    return _CACHE["all"]
+
+
+def numbers(text):
+    return set(re.findall(r"\d+(?:\.\d+)?", text))
+
+
+def tool_calls_in(messages):
+    """Yield (call_index, name, args) for every tool call in a chat."""
+    for i, m in enumerate(messages):
+        for c in m.get("tool_calls", []) or []:
+            yield i, c["function"]["name"], c["function"]["arguments"]
+
+
+def user_turn_last_call(messages):
+    """Map each user message index to the last tool call before the next user message."""
+    out = {}
+    current = None
+    for i, m in enumerate(messages):
+        if m["role"] == "user":
+            current = i
+            out[current] = None
+        elif m.get("tool_calls") and current is not None:
+            out[current] = m["tool_calls"][-1]["function"]["arguments"]
+    return out
+
+
+class Determinism(unittest.TestCase):
+    def test_same_bytes_twice(self):
+        make_sft._TOOL_CACHE.clear()  # force call_tool to run again
+        first = hashlib.sha256(make_sft.dump_lines(_all())).hexdigest()
+        make_sft._TOOL_CACHE.clear()
+        second = hashlib.sha256(make_sft.dump_lines(_all())).hexdigest()
+        self.assertEqual(first, second)
+
+
+class Format(unittest.TestCase):
+    def test_system_prompt_and_tools_verbatim(self):
+        for ex in examples():
+            self.assertEqual(ex["messages"][0], {"role": "system", "content": SYSTEM_PROMPT})
+            self.assertEqual(ex["tools"], TOOLS)
+
+    def test_tool_messages_follow_calls_and_name_the_tool(self):
+        for ex in examples():
+            msgs = ex["messages"]
+            for i, m in enumerate(msgs):
+                if m["role"] == "tool":
+                    self.assertEqual(msgs[i - 1]["role"], "assistant", ex["id"])
+                    self.assertEqual(m["name"], msgs[i - 1]["tool_calls"][0]["function"]["name"])
+
+
+class ToolResults(unittest.TestCase):
+    def test_stored_content_matches_call_tool_and_only_error_recovery_errors(self):
+        for ex in examples():
+            msgs = ex["messages"]
+            for i, name, args in tool_calls_in(msgs):
+                stored = msgs[i + 1]["content"]
+                self.assertEqual(stored, json.dumps(call_tool(name, args)), ex["id"])
+                errored = "error" in json.loads(stored)
+                if errored:
+                    self.assertEqual(ex["kind"], "error_recovery", ex["id"])
+                else:
+                    self.assertNotIn("error", call_tool(name, args), ex["id"])
+
+
+class ErrorRecovery(unittest.TestCase):
+    def test_first_call_errors_second_does_not(self):
+        chats = [ex for ex in examples() if ex["kind"] == "error_recovery"]
+        self.assertTrue(chats)
+        for ex in chats:
+            tools = [m for m in ex["messages"] if m["role"] == "tool"]
+            self.assertEqual(len(tools), 2, ex["id"])
+            self.assertIn("error", json.loads(tools[0]["content"]), ex["id"])
+            self.assertNotIn("error", json.loads(tools[1]["content"]), ex["id"])
+
+
+class GoalToGo(unittest.TestCase):
+    def test_goal_text_has_distance_equal_to_yard_line_and_opp_side(self):
+        checked = 0
+        for ex in examples():
+            msgs = ex["messages"]
+            last = user_turn_last_call(msgs)
+            for i, m in enumerate(msgs):
+                if m["role"] == "user" and "goal" in m["content"].lower():
+                    args = last[i]
+                    self.assertIsNotNone(args, f"{ex['id']}: goal text without a call")
+                    self.assertEqual(args["distance"], args["yard_line"], ex["id"])
+                    self.assertEqual(args["field_side"], "opp", ex["id"])
+                    checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_goal_share_of_situational(self):
+        sit = [ex for ex in examples() if ex["kind"] == "situational"]
+        goal = [ex for ex in sit if "goal" in ex["messages"][1]["content"].lower()]
+        self.assertGreaterEqual(len(goal) / len(sit), 0.25)
+
+
+class ScoreAndClock(unittest.TestCase):
+    SCORE = [
+        (re.compile(r"\bleading (\d+)-(\d+)"), lambda a, b: int(a) - int(b)),
+        (re.compile(r"\bbehind (\d+)-(\d+)"), lambda a, b: int(a) - int(b)),
+        (re.compile(r"\b(?:up|leading by|ahead by) (\d+)\b"), lambda a: int(a)),
+        (re.compile(r"\b(?:down|trailing by) (\d+)\b"), lambda a: -int(a)),
+    ]
+
+    def test_score_phrase_sign_is_from_offense_view(self):
+        checked = 0
+        for ex in examples():
+            msgs = ex["messages"]
+            last = user_turn_last_call(msgs)
+            for i, m in enumerate(msgs):
+                if m["role"] != "user" or last[i] is None:
+                    continue
+                found = set()
+                for pat, fn in self.SCORE:
+                    for match in pat.finditer(m["content"].lower()):
+                        found.add(fn(*match.groups()))
+                if re.search(r"\b(tied|even game)\b", m["content"].lower()):
+                    found.add(0)
+                if found:
+                    self.assertEqual(found, {last[i]["score_diff"]}, ex["id"])
+                    checked += 1
+        self.assertGreater(checked, 0)
+
+    def test_situational_text_states_exact_time(self):
+        exact = re.compile(r"\d:\d\d|\d+ seconds?|:\d\d|\d+ minutes?|two-minute warning")
+        for ex in examples():
+            if ex["kind"] == "situational":
+                self.assertRegex(ex["messages"][1]["content"], exact, ex["id"])
+
+
+class Grounding(unittest.TestCase):
+    def test_every_number_in_a_final_answer_is_in_the_chat(self):
+        for ex in examples():
+            msgs = ex["messages"]
+            allowed = set()
+            for m in msgs:
+                if m["role"] in ("user", "tool"):
+                    allowed |= numbers(m["content"])
+            for m in msgs:
+                if m["role"] == "assistant" and not m.get("tool_calls"):
+                    self.assertLessEqual(numbers(m["content"]), allowed,
+                                         f"{ex['id']}: {m['content']!r}")
+
+    def test_answers_name_top_play_and_both_win_probabilities(self):
+        checked = 0
+        for ex in examples():
+            msgs = ex["messages"]
+            for i, m in enumerate(msgs):
+                if m["role"] != "tool":
+                    continue
+                res = json.loads(m["content"])
+                if "top_3" not in res:
+                    continue
+                answer = next(x["content"] for x in msgs[i + 1:] if x["role"] == "assistant"
+                              and not x.get("tool_calls"))
+                top = res["top_3"][0]
+                self.assertIn(top["play"], answer, ex["id"])
+                self.assertIn(f"{top['win_prob_added_pct']:+.1f}%", answer, ex["id"])
+                self.assertIn(f"{res['win_prob_now_pct']:.1f}%", answer, ex["id"])
+                checked += 1
+            if ex["kind"] == "winprob":
+                for m in msgs:
+                    if m["role"] == "tool":
+                        pct = json.loads(m["content"])["win_prob_pct"]
+                        answer = msgs[-1]["content"]
+                        self.assertIn(f"{pct:.1f}%", answer, ex["id"])
+                        checked += 1
+        self.assertGreater(checked, 0)
+
+
+class Leakage(unittest.TestCase):
+    def test_no_eval_gold_text_or_wording(self):
+        self.assertEqual(make_sft.leakage_violations(examples()), [])
+
+
+class Proportions(unittest.TestCase):
+    def test_kind_shares_within_three_points(self):
+        ex = examples()
+        for kind, target in TARGET.items():
+            share = sum(1 for e in ex if e["kind"] == kind) / len(ex)
+            self.assertLessEqual(abs(share - target), 0.03, f"{kind}: {share:.3f} vs {target}")
+
+
+class Missing(unittest.TestCase):
+    def test_missing_chats_never_call_a_tool(self):
+        chats = [ex for ex in examples() if ex["kind"] == "missing"]
+        self.assertTrue(chats)
+        for ex in chats:
+            for m in ex["messages"]:
+                self.assertFalse(m.get("tool_calls"), ex["id"])
+                self.assertNotEqual(m["role"], "tool", ex["id"])
+            question = ex["messages"][-1]["content"]
+            self.assertEqual(question.count("?"), 1, ex["id"])
+
+    def test_missing_user_texts_are_not_eval_strings(self):
+        eval_missing = {c["text"] for c in make_sft.eval_cases() if c["kind"] == "missing"}
+        for ex in examples():
+            if ex["kind"] == "missing":
+                self.assertNotIn(ex["messages"][1]["content"], eval_missing, ex["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()
