@@ -79,3 +79,74 @@ not a tuned result.
   other team; return yards are ignored.
 - **Untargeted dropbacks** (sacks, scrambles, throwaways) are assigned a pass bucket at
   random, weighted by the observed mix. Deep calls really take more sacks.
+
+## LLM layer
+
+Step 1 puts a local language model in front of the ranker. No fine-tuning yet. The model only
+chooses arguments and writes the answer; `fb.py` does all the football.
+
+    model (Ollama, local)  ->  harness.py (agent loop)  ->  tools.py (schemas, validation)  ->  fb.py (recommend, wp)
+
+- `prompts.py` holds the system prompt. It tells the model to call a tool for any situational
+  question, to ask instead of guessing when down, distance, field position, score or time is
+  missing, and to ground the final answer in the tool output.
+- `tools.py` defines `recommend_play` and `win_probability` as JSON-schema tools (Ollama's
+  OpenAI-style format). `call_tool()` validates every argument (types, ranges, the `own`/`opp`
+  enum, `M:SS` clock, distance no longer than the yards to the goal line) and returns
+  `{"error": ...}` instead of raising. Field position converts to yardline_100 as
+  `own X -> 100 - X`, `opp X -> X`, and the 50 stays 50.
+- `harness.py` runs the loop over Ollama `/api/chat` with urllib (no framework). It runs up to
+  `max_steps` model calls and returns the answer, the messages and a trace (tool calls with args
+  and results, steps, latency). qwen3 models get `think: false`. Temperature is 0.
+
+Needs Ollama running at `http://localhost:11434` with the model pulled, e.g. `qwen2.5:7b`
+or `qwen3:8b`. Models load on first use, so the first call is slow.
+
+    py harness.py ask --model qwen2.5:7b "4th and goal from their 3, down 4, 45 seconds left in the 4th. What's the call?"
+    py harness.py chat --model qwen2.5:7b          # REPL, empty line to quit
+
+Evals (`evals/`):
+
+- `make_cases.py` writes `evals/cases.jsonl` deterministically (seed fixed): 50 situational
+  questions from 10 phrasing templates with gold arguments, and 10 missing-info questions whose
+  gold behaviour is to ask a question and make no tool call.
+- `run_eval.py --model M [--limit N]` runs the cases through the harness and writes
+  `evals/results/<model>.json` (per-case results and summary), then prints a table. Metrics:
+  tool-call rate, per-argument and all-argument accuracy (field position judged on
+  yardline_100, so midfield passes either side), abstain rate on missing-info cases,
+  grounded rate (the answer names the gold top play first, using the pretty name or a synonym
+  from `SYNONYMS`), invalid-call rate (tool calls that returned an error), and mean latency.
+  `--limit N` runs a stratified subset (about 5/6 situational, 1/6 missing-info).
+
+Unit tests need no model: `py -m unittest test_harness -v`.
+
+### Baselines
+
+Base models, no fine-tuning, 60 cases (50 situational, 10 missing-info), temperature 0.
+Results in `evals/results/`.
+
+| Metric (60 cases) | qwen2.5:7b | qwen3:8b |
+|---|---|---|
+| tool_call_rate, situational | 100.0% | 100.0% |
+| arg accuracy, mean of 7 args | 97.1% | 98.0% |
+| exact match, all 7 args (first call) | 84.0% | 86.0% |
+| abstain_rate, missing-info (no tool call) | 50.0% | 90.0% |
+| grounded_rate, situational | 88.0% | 92.0% |
+| invalid_call_rate (tool calls that returned an error) | 5.5% (3 of 55) | 5.7% (3 of 53) |
+| mean latency per case | 7.7 s | 14.1 s |
+
+Exact match and grounding score only the first `recommend_play` call. Field position counts as
+correct when yardline_100 matches, so midfield passes either side. Single 60-case run each at
+temperature 0, so treat differences of a few points as noise.
+
+Failure patterns seen in these runs:
+
+- **Missing-info questions.** qwen2.5 called `recommend_play` on 5 of 10 questions that lacked
+  down, distance or field position, and filled in made-up values. qwen3 abstained on 9 of 10.
+- **Field position.** qwen2.5 sometimes sent yardline_100 (93 for "their 7") as `yard_line`,
+  which the tool rejects. qwen3 did this less often.
+- **Goal to go.** qwen3 often sent distance 10 in goal situations ("1st and goal from their 5"),
+  which the tool rejects with a message that tells it to use the yard line.
+- **Score.** qwen2.5 read "down 18" and "trailing by 9" as a score of 0 in a few cases.
+- **Clock.** qwen2.5 wrote "26:00" for "26 seconds" once, and "45:00" for "45 seconds" in the
+  harness check.
