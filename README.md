@@ -359,7 +359,8 @@ not a tuned result.
   for run/pass depending on the two-minute flag. Real clock runoff is not modelled.
 - **No penalties.** Penalties, challenges and two-point attempts are not modelled.
 - **Kickoff touchback assumption.** After every score and safety the opponent starts
-  first and ten at their 30 (yardline_100 70). Kick returns are not modelled.
+  first and ten at their 35 (yardline_100 65), the touchback spot since the 2025 rule change.
+  Kick returns are not modelled.
 - **Approximate turnovers.** A turnover spot is the line of scrimmage mirrored to the
   other team; return yards are ignored.
 - **Untargeted dropbacks** (sacks, scrambles, throwaways) are assigned a pass bucket at

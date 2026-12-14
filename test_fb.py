@@ -59,12 +59,13 @@ class RecommendScenarios(unittest.TestCase):
         self.assertFalse([r for r in recs if r["action"].startswith("pass_deep")], recs)
 
     def test_k_goal_line_distance_changes_the_call(self):
-        # 4th & goal, down 3, 5:00 in Q4: at the 1 you run it; at the 4 a pass leads and the FG is in the mix.
+        # 4th & goal, down 3, 5:00 in Q4: at the 1 you run it; at the 4 a pass leads and the FG stays in the mix
+        # (top 5: with the 2025 touchback at the 35 a tying FG hands the opponent better field position).
         at1 = self.ranked(4, 1, 1, "5:00", 4, -3)
         self.assertTrue(at1[0]["action"].startswith("run_"), at1[:3])
         at4 = [r["action"] for r in self.ranked(4, 4, 4, "5:00", 4, -3)]
         self.assertTrue(at4[0].startswith("pass_"), at4[:3])
-        self.assertIn("field_goal", at4[:3])
+        self.assertIn("field_goal", at4[:5])
 
 
 @unittest.skipUnless(HAVE_MODELS, SKIP_MSG)

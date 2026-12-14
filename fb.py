@@ -48,8 +48,8 @@ COLUMNS = FEATURES + [
 ]
 DROP_PLAY_TYPES = ["no_play", "qb_kneel", "qb_spike", "kickoff", "extra_point"]
 
-# shortcut: kickoff after any score or safety is a touchback to the opponent's 30 (70 yards to go), upgrade when kick returns are modelled
-KICKOFF_SPOT = 70
+# shortcut: kickoff after any score or safety is a touchback to the opponent's 35 (2025 NFL rule, 65 yards to go), upgrade when kick returns are modelled
+KICKOFF_SPOT = 65
 # shortcut: clock runoff fixed at 6 s (scores, turnovers, kicks) or 30 s (run/pass), upgrade when a clock-runoff model exists
 SHORT_CLOCK, LONG_CLOCK = 6, 30
 
