@@ -1,4 +1,4 @@
-# football-lm
+# nfLLM
 
 Ranks the play calls an NFL offense could make in a given situation by expected
 win-probability added, using nflverse play-by-play data (2015-2024).
