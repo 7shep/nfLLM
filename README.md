@@ -219,3 +219,16 @@ Failure patterns seen in the earlier 60-case base-model runs:
 - **Score.** qwen2.5 read "down 18" and "trailing by 9" as a score of 0 in a few cases.
 - **Clock.** qwen2.5 wrote "26:00" for "26 seconds" once, and "45:00" for "45 seconds" in the
   harness check.
+
+## Web UI
+
+`ui/` is a small chat app (vanilla HTML/CSS/JS, stdlib server, no build step). `ui/server.py`
+serves the page and passes each chat to `harness.run` against Ollama, so it needs the
+same setup as the harness. Conversations are kept in the browser's localStorage. The right panel
+shows the latest `recommend_play` ranking; the play diagram is a fixed pass-short-right drawing
+for now.
+
+    py ui/server.py                      # http://127.0.0.1:8765, model football-qwen3b-q8
+    py ui/server.py --host 0.0.0.0       # also reachable from a phone on the same Wi-Fi
+
+`--host 0.0.0.0` has no login: anyone on the network can chat with the model.

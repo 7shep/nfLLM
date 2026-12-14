@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>nfLLM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="side-top">
+      <div class="brand open-only" id="brand"><div class="logo"></div>nfLLM</div>
+      <button class="icon-btn" data-toggle title="Toggle sidebar" aria-label="Toggle sidebar"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2.5"/><line x1="7" y1="3" x2="7" y2="15"/></svg></button>
+    </div>
+    <div style="padding:4px 12px 12px;flex:none">
+      <button class="new-chat" id="newChat" title="New chat"><svg width="16" height="16" viewBox="0 0 16 16" style="flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg><span class="open-only">New chat</span></button>
+    </div>
+    <nav class="recents"><div class="label">Recents</div><div id="recents" style="display:contents"></div></nav>
+    <div class="user-card"><div class="avatar">CK</div><div class="open-only">Coach K<small>Offensive staff</small></div></div>
+  </aside>
+
+  <main>
+    <section class="home" id="home">
+      <canvas id="smoke"></canvas>
+      <div class="vignette"></div>
+      <button class="icon-btn home-menu" data-toggle aria-label="Open sidebar"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2.5"/><line x1="7" y1="3" x2="7" y2="15"/></svg></button>
+      <div class="home-center">
+        <h1>Any <i id="typed"></i><span class="caret"></span></h1>
+        <form class="glass" id="homeForm">
+          <textarea id="homeInput" rows="2" placeholder="Down, distance, field position, score, time…" aria-label="Describe the situation"></textarea>
+          <div class="glass-row"><span class="hint">Shift + Enter for a new line</span><button class="enter" type="submit">Enter<span>↵</span></button></div>
+        </form>
+        <div class="try">Try nfLLM</div>
+      </div>
+    </section>
+
+    <section class="chat" id="chat" hidden>
+      <div class="convo">
+        <div class="titlebar"><button class="icon-btn" data-toggle aria-label="Open sidebar"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2.5"/><line x1="7" y1="3" x2="7" y2="15"/></svg></button><span id="title">New chat</span></div>
+        <div class="msgs" id="msgs"></div>
+        <form class="composer" id="chatForm">
+          <div class="compose-box">
+            <textarea id="chatInput" rows="2" placeholder="Ask a follow-up or change the situation…" aria-label="Message"></textarea>
+            <div class="row"><button class="enter" type="submit" id="chatSend">Enter<span>↵</span></button></div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel" id="panel" hidden>
+        <div class="stats">
+          <div class="stat"><span>Selected call</span><span id="selName"></span></div>
+          <div class="stat"><span>Win probability</span><span id="selWp"></span></div>
+          <div class="stat"><span id="selSuccLabel">Conversion</span><span id="selSucc"></span></div>
+        </div>
+        <!-- shortcut: one fixed play diagram (pass short right) for every call; draw per-play routes once the tool returns them -->
+        <div class="field">
+          <svg viewBox="0 0 1000 615" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Play diagram: pass short right">
+            <defs><marker id="arr" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L12 6L0 12z" fill="#111"/></marker></defs>
+            <g style="stroke:#dcdcdc;stroke-width:3"><line x1="0" y1="145" x2="1000" y2="145"/><line x1="0" y1="445" x2="1000" y2="445"/><line x1="0" y1="545" x2="1000" y2="545"/></g>
+            <line x1="0" y1="345" x2="1000" y2="345" style="stroke:#bdbdbd;stroke-width:5"/>
+            <g id="hashes" style="stroke:#dcdcdc;stroke-width:2"></g>
+            <g style="fill:#dcdcdc;font:700 44px 'Geist',sans-serif;text-anchor:middle"><text transform="translate(105 545) rotate(90)" dy="15">1 0</text><text transform="translate(895 545) rotate(-90)" dy="15">1 0</text><text transform="translate(105 245) rotate(90)" dy="15" style="font-size:30px;letter-spacing:.2em">END ZONE</text><text transform="translate(895 245) rotate(-90)" dy="15" style="font-size:30px;letter-spacing:.2em">END ZONE</text></g>
+            <line x1="0" y1="407" x2="1000" y2="407" style="stroke:#6b6b6b;stroke-width:3"/>
+            <g style="fill:none;stroke:#111;stroke-width:3.5"><path d="M374 374L396 396M396 374L374 396"/><path d="M454 374L476 396M476 374L454 396"/><path d="M524 374L546 396M546 374L524 396"/><path d="M604 374L626 396M626 374L604 396"/><path d="M349 289L371 311M371 289L349 311"/><path d="M489 279L511 301M511 279L489 301"/><path d="M629 289L651 311M651 289L629 311"/><path d="M104 359L126 381M126 359L104 381"/><path d="M874 359L896 381M896 359L874 381"/><path d="M369 204L391 226M391 204L369 226"/><path d="M609 204L631 226M631 204L609 226"/></g>
+            <g style="fill:#fff;stroke:#111;stroke-width:3"><circle cx="410" cy="425" r="14"/><circle cx="455" cy="425" r="14"/><circle cx="545" cy="425" r="14"/><circle cx="590" cy="425" r="14"/><rect x="486" y="411" width="28" height="28"/><circle cx="115" cy="425" r="14"/><circle cx="245" cy="450" r="14"/><circle cx="755" cy="450" r="14"/><circle cx="885" cy="425" r="14"/><circle cx="500" cy="475" r="14"/><circle cx="560" cy="520" r="14"/></g>
+            <g style="fill:none;stroke:#111;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round"><path d="M885 411L885 380L760 300" marker-end="url(#arr)"/><path d="M755 436L775 415L960 405" marker-end="url(#arr)"/><path d="M245 436L245 330L262 346"/><path d="M115 411L95 360L95 170" marker-end="url(#arr)"/><path d="M574 520L640 520L700 470" marker-end="url(#arr)" style="stroke-dasharray:10 8"/></g>
+          </svg>
+        </div>
+        <div class="table">
+          <div class="trow head"><span>#</span><span>Play</span><span>WPA</span><span style="text-align:right">Δ pts</span><span style="text-align:right">Succ.</span></div>
+          <div id="rows"></div>
+          <div class="note">Trained on 2015–2023 play-by-play data. The model can overstate 4th-down conversion rates (selection bias).</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
