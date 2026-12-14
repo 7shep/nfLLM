@@ -1,0 +1,8 @@
+# Fine-tuning (train/). Install torch from https://pytorch.org for your CUDA version first.
+-r requirements.txt
+torch==2.11.0
+transformers==5.27.1
+peft==0.22.0
+bitsandbytes==0.51.0
+accelerate==1.16.0
+safetensors==0.8.0

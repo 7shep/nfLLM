@@ -1,0 +1,21 @@
+nfLLM
+Copyright (c) 2026 7shep
+
+The source code in this repository is licensed under the MIT License (LICENSE).
+
+The fine-tuned model weights (the LoRA adapter and any merged or quantized export)
+are a derivative of Qwen2.5-3B-Instruct and are distributed under the Qwen RESEARCH
+LICENSE AGREEMENT (LICENSE-QWEN), for non-commercial use only.
+
+Built with Qwen.
+
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+Modified files: the released weights are Qwen2.5-3B-Instruct with a LoRA adapter trained
+by 7shep (train/train_qlora.py) merged in. train/Modelfile is adapted from the Qwen2.5
+chat template.
+
+The v1.0 SFT training data was produced by train/make_sft.py at commit 1a53bc2.
+
+Play-by-play data comes from nflverse (https://github.com/nflverse/nflverse-data) and is
+not redistributed here; fb.py downloads it.
