@@ -1,4 +1,5 @@
 // nfLLM UI: vanilla port of the "nfLLM App" mock, talking to ui/server.py -> harness.run -> Ollama.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 const app = $('app'), msgsEl = $('msgs');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -63,7 +64,7 @@ function botView(v) {
 
 function toolCard(c) {
   const box = el('div', 'tool');
-  const head = el('button', 'tool-head');
+  const head = el('button', 'tool-head'); head.setAttribute('aria-expanded', 'false');
   const bad = c.result && c.result.error;
   head.append(el('span', 'f', 'ƒ'), el('span', 'name', c.name), el('span', 'status' + (bad ? ' bad' : ''), bad ? 'Error' : 'Completed'));
   const chev = el('span', 'chev', '▾'); head.append(chev);
@@ -74,7 +75,7 @@ function toolCard(c) {
   Object.entries(args).forEach(([k, val]) => { const s = el('span'); s.append(el('b', '', k), ' ' + val); chips.append(s); });
   body.append(chips);
   if (bad) body.append(el('div', 'tool-err', c.result.error));
-  head.onclick = () => { body.hidden = !body.hidden; chev.textContent = body.hidden ? '▾' : '▴'; };
+  head.onclick = () => { body.hidden = !body.hidden; head.setAttribute('aria-expanded', String(!body.hidden)); chev.textContent = body.hidden ? '▾' : '▴'; };
   box.append(head, body);
   return box;
 }
@@ -109,7 +110,7 @@ function renderPanel() {
   const box = $('rows'); box.textContent = '';
   rows.forEach((r, i) => {
     const w = Math.abs(r.win_prob_added_pct) / max * 50, pos = r.win_prob_added_pct >= 0, on = i === sel;
-    const row = el('div', 'trow' + (on ? ' on' : ''));
+    const row = el('div', 'trow' + (on ? ' on' : '')); row.tabIndex = 0; row.setAttribute('role', 'button'); row.setAttribute('aria-pressed', String(on));
     const bar = el('div', 'bar'), fill = el('div');
     fill.style.left = (pos ? 50 : 50 - w) + '%'; fill.style.width = Math.max(w, 1) + '%';
     fill.style.background = pos ? (on ? 'oklch(0.7 0.14 45)' : '#57534e') : '#9f3a2e';
@@ -117,7 +118,8 @@ function renderPanel() {
     const wpa = el('span', 'num', (pos ? (r.win_prob_added_pct > 0 ? '+' : '') : '−') + Math.abs(r.win_prob_added_pct).toFixed(1));
     wpa.style.color = pos ? '#fafaf9' : '#f87171';
     row.append(el('span', 'r', r.rank), el('span', 'p', r.play), bar, wpa, el('span', 'num s', r.success_pct == null ? '—' : r.success_pct + '%'));
-    row.onclick = () => { sel = i; renderPanel(); };
+    row.onclick = () => { sel = i; renderPanel(); box.children[i].focus(); };
+    row.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); } };
     box.append(row);
   });
 }
@@ -176,6 +178,7 @@ $('chatForm').onsubmit = e => { e.preventDefault(); const t = $('chatInput').val
 // ---- home headline typewriter ----
 (function type() {
   const words = ['play', 'down', 'situation'];
+  if (calm) { $('typed').textContent = words[0]; return; }
   let w = 0, i = 0, del = false;
   const tick = () => {
     const word = words[w]; let wait = del ? 45 : 95;
@@ -231,9 +234,9 @@ function startSmoke() {
       next.push(p);
     }
     ctx.globalAlpha = 1; P = next; m.vx *= 0.8; m.vy *= 0.8;
-    raf = requestAnimationFrame(loop);
+    if (!calm) raf = requestAnimationFrame(loop);
   };
-  loop();
+  for (let i = calm ? 240 : 1; i > 0; i--) loop(); // reduced motion: one settled still frame
 }
 
 // yard-line hash marks for the field diagram

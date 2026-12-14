@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "ui/static/index.html"
+        ],
+        "createdAt": "2026-12-14T01:14:15.974Z",
+        "reason": "Claude audit: .thinking dot shows only while the model is generating, a genuinely live state"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "ui/static/index.html"
+        ],
+        "createdAt": "2026-12-14T01:14:16.121Z",
+        "reason": "Claude audit: titlebar is 56px tall with centered content and 20px side padding; text is not flush to the border"
+      }
+    ]
+  }
+}

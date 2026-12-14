@@ -40,7 +40,7 @@
     <section class="chat" id="chat" hidden>
       <div class="convo">
         <div class="titlebar"><button class="icon-btn" data-toggle aria-label="Open sidebar"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="12" rx="2.5"/><line x1="7" y1="3" x2="7" y2="15"/></svg></button><span id="title">New chat</span></div>
-        <div class="msgs" id="msgs"></div>
+        <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
         <form class="composer" id="chatForm">
           <div class="compose-box">
             <textarea id="chatInput" rows="2" placeholder="Ask a follow-up or change the situation…" aria-label="Message"></textarea>
