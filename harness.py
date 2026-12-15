@@ -34,6 +34,21 @@ def chat(model, messages):
         return json.load(resp)
 
 
+OLD_RESULT = json.dumps({"note": "result from an earlier turn, omitted; see the answer after it"})
+
+
+def compact(messages):
+    """Stub tool results before the last user turn so long chats fit in num_ctx.
+
+    Each recommend_play result is ~600 tokens; uncompacted, a chat overflows 8192 around turn 11
+    and Ollama drops the oldest turns (the ones holding quarter, clock and score). The earlier
+    tool_calls keep their arguments, so the game state is still there to copy.
+    """
+    last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=-1)
+    return [dict(m, content=OLD_RESULT) if m.get("role") == "tool" and i < last_user else m
+            for i, m in enumerate(messages)]
+
+
 def run(messages, model, max_steps=4):
     """Run the agent loop. messages: user/assistant turns (no system prompt).
 
@@ -49,7 +64,7 @@ def run(messages, model, max_steps=4):
     max_steps_hit = True
     while steps < max_steps:
         steps += 1
-        msg = chat(model, [SYSTEM] + history).get("message", {})
+        msg = chat(model, [SYSTEM] + compact(history)).get("message", {})
         content = msg.get("content") or ""
         calls = msg.get("tool_calls") or []
         entry = {"role": "assistant", "content": content}

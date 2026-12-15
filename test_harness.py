@@ -182,5 +182,25 @@ class CaseGeneration(unittest.TestCase):
         self.assertEqual(on_disk, make_cases.build_cases())
 
 
+class CompactTest(unittest.TestCase):
+    def test_only_tool_results_before_last_user_turn_are_stubbed(self):
+        import harness
+        call = [{"function": {"name": "recommend_play", "arguments": {"quarter": 4, "score_diff": -4}}}]
+        msgs = [
+            {"role": "user", "content": "4th and 2, down 4, 2:00 left in the 4th"},
+            {"role": "assistant", "content": "", "tool_calls": call},
+            {"role": "tool", "tool_name": "recommend_play", "content": "BIG OLD RESULT"},
+            {"role": "assistant", "content": "Call: Run middle."},
+            {"role": "user", "content": "What about 4th and 6?"},
+            {"role": "assistant", "content": "", "tool_calls": call},
+            {"role": "tool", "tool_name": "recommend_play", "content": "CURRENT RESULT"},
+        ]
+        out = harness.compact(msgs)
+        self.assertEqual(out[2]["content"], harness.OLD_RESULT)
+        self.assertEqual(out[6]["content"], "CURRENT RESULT")
+        self.assertEqual(out[1]["tool_calls"], call)  # earlier args (the game state) are kept
+        self.assertEqual(msgs[2]["content"], "BIG OLD RESULT")  # caller's history is not mutated
+
+
 if __name__ == "__main__":
     unittest.main()
